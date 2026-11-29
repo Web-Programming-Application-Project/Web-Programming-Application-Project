@@ -1,0 +1,27 @@
+.movie-preview-backdrop {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+}
+
+.movie-preview-thumbs {
+    overflow-x: auto;
+}
+
+.movie-preview-thumb {
+    flex: 0 0 auto;
+    width: 6rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.25rem;
+    overflow: hidden;
+    background: none;
+    cursor: pointer;
+}
+
+.movie-preview-thumb img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+}

@@ -4,7 +4,8 @@ import {
   getMoviesSorted,
   getMovieGenres,
   getMoviesBySearch,
-  getMovieSuggestions
+  getMovieSuggestions,
+  getMoviePreview
 } from '../services/tmdb.js'
 
 const SORTS = ['popularity.desc', 'vote_average.desc', 'primary_release_date.desc']
@@ -41,6 +42,12 @@ const readSort = (value) => {
   if (value === undefined) return 'popularity.desc'
   if (!SORTS.includes(value)) throw badRequest('Virheellinen sort')
   return value
+}
+
+const readMovieId = (value) => {
+  const id = Number(value)
+  if (!Number.isInteger(id) || id < 1) throw badRequest('Virheellinen id')
+  return id
 }
 
 const readSearchTerm = (value) => {
@@ -96,6 +103,15 @@ const suggestMovies = async (req, res, next) => {
   }
 }
 
+const getMovie = async (req, res, next) => {
+  try {
+    const movie = await getMoviePreview(readMovieId(req.params.id))
+    res.status(200).json(movie)
+  } catch (error) {
+    next(error)
+  }
+}
+
 const getGenres = async (req, res, next) => {
   try {
     const genres = await getMovieGenres()
@@ -109,5 +125,6 @@ export {
   getMovies,
   searchMovies,
   suggestMovies,
+  getMovie,
   getGenres
 }
