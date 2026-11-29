@@ -38,6 +38,24 @@ const toMovie = (movie) => ({
   genreIds: movie.genre_ids ?? movie.genres?.map((genre) => genre.id) ?? []
 })
 
+// youtube trailer ensin, teaser vara
+const pickTrailer = (videos = []) => {
+  const youtube = videos.filter((video) => video.site === 'YouTube')
+  const best = (type) => youtube.find((video) => video.type === type && video.official)
+    ?? youtube.find((video) => video.type === type)
+  return (best('Trailer') ?? best('Teaser'))?.key ?? null
+}
+
+const toPreview = (movie) => ({
+  ...toMovie(movie),
+  tagline: movie.tagline,
+  runtime: movie.runtime,
+  genres: movie.genres?.map((genre) => genre.name) ?? [],
+  backdropPath: movie.backdrop_path,
+  backdrops: (movie.images?.backdrops ?? []).slice(0, 6).map((image) => image.file_path),
+  trailerKey: pickTrailer(movie.videos?.results)
+})
+
 const serviceError = (error) => {
   if (error.status) return error
 
@@ -184,6 +202,19 @@ const fetchMovieDetails = (apiKey, tmdbId) =>
     return data
   })
 
+const fetchMoviePreview = (apiKey, tmdbId) =>
+  cached(`movie-preview:${language()}:${tmdbId}`, movieTtl, async () => {
+    const { data } = await tmdb.get(`/movie/${tmdbId}`, {
+      params: {
+        api_key: apiKey,
+        language: language(),
+        append_to_response: 'videos,images',
+        include_video_language: 'fi,en',
+        include_image_language: 'fi,en,null'
+      }
+    })
+    return data
+  })
 
 // piilotetaan vähän äänestetyt ja julkaisemattomat elokuvat
 const sortGuards = (sortBy) => {
@@ -240,6 +271,17 @@ const getMovieDetails = async (tmdbId) => {
   try {
     const data = await fetchMovieDetails(apiKey, tmdbId)
     return toMovie(data)
+  } catch (error) {
+    throw serviceError(error)
+  }
+}
+
+const getMoviePreview = async (tmdbId) => {
+  const apiKey = requireApiKey()
+
+  try {
+    const data = await fetchMoviePreview(apiKey, tmdbId)
+    return toPreview(data)
   } catch (error) {
     throw serviceError(error)
   }
@@ -365,5 +407,6 @@ export {
   getMoviesSorted,
   getMoviesBySearch,
   getMovieSuggestions,
-  getMovieDetails
+  getMovieDetails,
+  getMoviePreview
 }

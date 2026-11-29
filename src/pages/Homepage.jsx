@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { api } from '../api.js'
 import { useCategories } from '../services/useCategories.js'
 import MovieCard from '../components/moviecard/Moviecard.jsx'
+import MoviePreview from '../components/moviepreview/MoviePreview.jsx'
 import '../components/moviecard/Moviecard.css'
 
 const sortOptions = [
@@ -56,7 +57,7 @@ function Filters({ category, sort, onCategory, onSort }) {
   )
 }
 
-function MovieList({ movies, loading, error }) {
+function MovieList({ movies, loading, error, onSelect }) {
   if (error) return <p className="alert alert-danger" role="alert">{error}</p>
 
   if (loading) {
@@ -74,7 +75,7 @@ function MovieList({ movies, loading, error }) {
     <div className="row g-3 g-md-4 mb-4">
       {movies.map((movie) => (
         <div key={movie.id} className="col-6 col-md-4 col-lg-3">
-          <MovieCard movie={movie} />
+          <MovieCard movie={movie} onSelect={onSelect} />
         </div>
       ))}
     </div>
@@ -151,6 +152,7 @@ export default function Homepage() {
   const [selectedCategory, setSelectedCategory] = useState(null)
   const [sort, setSort] = useState(sortOptions[0].value)
   const [page, setPage] = useState(1)
+  const [selectedId, setSelectedId] = useState(null)
   const { movies, totalPages, loading, error } = useMovies(selectedCategory, sort, page)
 
   function selectCategory(category) {
@@ -177,8 +179,15 @@ export default function Homepage() {
         onSort={selectSort}
       />
 
-      <MovieList movies={movies} loading={loading} error={error} />
+      <MovieList
+        movies={movies}
+        loading={loading}
+        error={error}
+        onSelect={(movie) => setSelectedId(movie.id)}
+      />
       <Pagination page={page} totalPages={totalPages} onChange={changePage} />
+
+      {selectedId && <MoviePreview movieId={selectedId} onClose={() => setSelectedId(null)} />}
     </div>
   )
 }
