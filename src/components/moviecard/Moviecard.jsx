@@ -22,7 +22,18 @@ function MoviePoster({ movie, row }) {
   )
 }
 
-function MovieRowContent({ movie }) {
+// käyttäjän oma arvosana
+function MovieRating({ rating, className }) {
+  if (rating === undefined) return null
+
+  return (
+    <span className={className}>
+      <i className="bi bi-star-fill text-warning"></i> {rating}/5
+    </span>
+  )
+}
+
+function MovieRowContent({ movie, rating }) {
   const year = movie.releaseDate?.slice(0, 4)
 
   return (
@@ -32,11 +43,7 @@ function MovieRowContent({ movie }) {
         <h5 className="card-title fs-6 mb-1">{movie.title}</h5>
         <p className="card-text small text-muted mb-0">
           {year}
-          {movie.voteAverage > 0 && (
-            <span className="ms-2">
-              <i className="bi bi-star-fill text-warning"></i> {movie.voteAverage.toFixed(1)}
-            </span>
-          )}
+          <MovieRating rating={rating} className="ms-2" />
         </p>
         {movie.overview && (
           <p className="movie-row-overview small text-muted mb-0 mt-2">{movie.overview}</p>
@@ -46,7 +53,7 @@ function MovieRowContent({ movie }) {
   )
 }
 
-function MovieCardContent({ movie }) {
+function MovieCardContent({ movie, rating }) {
   const year = movie.releaseDate?.slice(0, 4)
 
   return (
@@ -56,26 +63,31 @@ function MovieCardContent({ movie }) {
         <h5 className="card-title fs-6">{movie.title}</h5>
         <p className="card-text small text-muted mb-0">
           {year}
-          {movie.voteAverage > 0 && (
-            <span className="float-end">
-              <i className="bi bi-star-fill text-warning"></i> {movie.voteAverage.toFixed(1)}
-            </span>
-          )}
+          <MovieRating rating={rating} className="float-end" />
         </p>
       </div>
     </>
   )
 }
 
-export default function MovieCard({ movie, listId, listName, onRemoved, onSelect, variant = 'card', showActions = true }) {
+export default function MovieCard({ movie, listId, listName, onRemoved, rating, onRate, onSelect, variant = 'card', showActions = true }) {
   const { user } = useAuth()
   const isRow = variant === 'row'
-  const content = isRow ? <MovieRowContent movie={movie} /> : <MovieCardContent movie={movie} />
+  const content = isRow
+    ? <MovieRowContent movie={movie} rating={rating} />
+    : <MovieCardContent movie={movie} rating={rating} />
 
   return (
     <div className={`card movie-card border-0 shadow-sm${isRow ? ' movie-card--row' : ' h-100'}`}>
       {showActions && user && (listId ? (
-        <MovieActionsMenu movie={movie} listId={listId} listName={listName} onRemoved={onRemoved} />
+        <MovieActionsMenu
+          movie={movie}
+          listId={listId}
+          listName={listName}
+          onRemoved={onRemoved}
+          rating={rating}
+          onRate={onRate}
+        />
       ) : (
         <AddToListButton movie={movie} />
       ))}

@@ -1,5 +1,6 @@
 -- Database is automatically created from POSTGRES_DB environment variable
 -- No need to create database manually since PostgreSQL container handles this
+DROP TABLE IF EXISTS ratings;
 DROP TABLE IF EXISTS list_items;
 DROP TABLE IF EXISTS lists;
 DROP TABLE IF EXISTS movies;
@@ -42,4 +43,11 @@ CREATE TABLE list_items (
     movie_id BIGINT NOT NULL REFERENCES movies(id) ON DELETE CASCADE,
     added_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     UNIQUE (list_id, movie_id)
+);
+
+CREATE TABLE ratings (
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    movie_id BIGINT NOT NULL REFERENCES movies(id) ON DELETE CASCADE,
+    rating SMALLINT NOT NULL,
+    PRIMARY KEY (user_id, movie_id)
 );

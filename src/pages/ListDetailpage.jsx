@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../api.js'
 import MovieCard from '../components/moviecard/Moviecard.jsx'
+import { useRatings } from '../services/useRatings.js'
 
 export default function ListDetailpage() {
   const { id } = useParams()
+  const { ratings, rate } = useRatings()
   const [result, setResult] = useState({ list: null, movies: [], loading: true, error: '' })
 
   useEffect(() => {
@@ -70,6 +72,8 @@ export default function ListDetailpage() {
                   listId={list.id}
                   listName={list.name}
                   onRemoved={handleRemoved}
+                  rating={ratings[movie.id]}
+                  onRate={rate}
                   variant="row"
                 />
               ))}

@@ -136,6 +136,21 @@
     cursor: default;
 }
 
+.movie-actions-rating {
+    display: flex;
+    flex-wrap: nowrap;
+    padding: 0.25rem 0.35rem 0.5rem;
+}
+
+.movie-actions-star {
+    padding: 0 0.1rem;
+    border: 0;
+    background: none;
+    color: #212529;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
 .movie-actions-error {
     margin: 0.35rem 0.35rem 0.15rem;
     color: #dc3545;

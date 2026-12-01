@@ -133,11 +133,6 @@ export default function MoviePreview({ movieId, onClose }) {
                       <p className="small text-muted">
                         {movie.genres.join(', ')}
                         {movie.runtime > 0 && ` · ${movie.runtime} min`}
-                        {movie.voteAverage > 0 && (
-                          <span className="ms-2">
-                            <i className="bi bi-star-fill text-warning"></i> {movie.voteAverage.toFixed(1)}
-                          </span>
-                        )}
                       </p>
 
                       <p>{movie.overview || 'Kuvausta ei ole saatavilla.'}</p>

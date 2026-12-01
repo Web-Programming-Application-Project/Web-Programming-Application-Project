@@ -345,7 +345,6 @@ HTTP/1.1 200 OK
       "overview": "...",
       "posterPath": "/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg",
       "releaseDate": "1999-03-31",
-      "voteAverage": 8.2,
       "genreIds": [28]
     }
   ]
