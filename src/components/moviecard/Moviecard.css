@@ -63,11 +63,15 @@
     transform: scale(1.05);
 }
 
-.movie-card .remove-from-list-button {
+.movie-actions-menu {
     position: absolute;
-    top: 0.5rem;
-    right: 0.5rem;
-    z-index: 2;
+    top: 50%;
+    right: 1rem;
+    z-index: 5;
+    transform: translateY(-50%);
+}
+
+.movie-actions-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -85,10 +89,112 @@
     transition: background-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out, transform 0.15s ease-in-out;
 }
 
-.movie-card .remove-from-list-button:hover,
-.movie-card .remove-from-list-button:focus-visible {
+.movie-actions-button:hover,
+.movie-actions-button:focus-visible {
     background-color: #fff;
     box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.3);
-    color: red;
+    color: #000;
     transform: scale(1.05);
+}
+
+.movie-actions-dropdown {
+    position: absolute;
+    top: calc(100% + 0.35rem);
+    right: 0;
+    z-index: 20;
+    min-width: 12rem;
+    padding: 0.35rem;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 0.5rem;
+    background-color: #fff;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+.movie-actions-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.5rem 0.65rem;
+    border: 0;
+    border-radius: 0.35rem;
+    background: none;
+    color: #212529;
+    font-size: 0.9rem;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.movie-actions-item:hover,
+.movie-actions-item:focus-visible {
+    background-color: #f1f3f5;
+}
+
+.movie-actions-item:disabled {
+    opacity: 0.65;
+    cursor: default;
+}
+
+.movie-actions-error {
+    margin: 0.35rem 0.35rem 0.15rem;
+    color: #dc3545;
+    font-size: 0.8rem;
+}
+
+/* listojen moviecard tyylittelyt */
+.movie-card.movie-card--row {
+    flex-direction: row;
+    align-items: stretch;
+    overflow: visible;
+}
+
+.movie-card--row .movie-card-open {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: stretch;
+    min-width: 0;
+}
+
+.movie-card--row .movie-row-poster {
+    width: 5.5rem;
+    height: 8.25rem;
+    flex: 0 0 auto;
+    object-fit: cover;
+    border-top-left-radius: var(--bs-card-border-radius);
+    border-bottom-left-radius: var(--bs-card-border-radius);
+}
+
+.movie-card--row .movie-row-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: 0.9rem 3.5rem 0.9rem 1rem;
+}
+
+.movie-row-overview {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+@media (max-width: 575.98px) {
+    .movie-card--row .movie-row-poster {
+        width: 4.5rem;
+        height: 6.75rem;
+    }
+
+    .movie-card--row .movie-row-body {
+        padding: 0.75rem 3.25rem 0.75rem 0.75rem;
+    }
+
+    .movie-actions-menu {
+        right: 0.75rem;
+    }
+
+    .movie-row-overview {
+        display: none;
+    }
 }
