@@ -162,4 +162,16 @@ const getSharedList = async (req, res, next) => {
   }
 }
 
-export { getLists, createList, getList, addListItem, removeListItem, shareList, unshareList, getSharedList }
+// siistin ny tän samalla
+
+export {
+  parseId,
+  getLists,
+  createList,
+  getList,
+  addListItem,
+  removeListItem,
+  shareList,
+  unshareList,
+  getSharedList,
+}

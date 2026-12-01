@@ -131,7 +131,16 @@ function RemoveMovieModal({ movie, listId, listName, onClose, onRemoved }) {
   )
 }
 
-export default function MovieActionsMenu({ movie, listId, listName, onRemoved }) {
+const STARS = [1, 2, 3, 4, 5]
+
+export default function MovieActionsMenu({
+  movie,
+  listId,
+  listName,
+  onRemoved,
+  rating,
+  onRate,
+}) {
   const [open, setOpen] = useState(false)
   const [removeOpen, setRemoveOpen] = useState(false)
   const [sharing, setSharing] = useState(false)
@@ -182,6 +191,17 @@ export default function MovieActionsMenu({ movie, listId, listName, onRemoved })
     }
   }
 
+  // tallennetaan arvosana 1-5
+  async function rateMovie(value) {
+    setError('')
+
+    try {
+      await onRate(movie.id, value)
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
   function openRemoveModal() {
     setOpen(false)
     setRemoveOpen(true)
@@ -205,6 +225,26 @@ export default function MovieActionsMenu({ movie, listId, listName, onRemoved })
 
       {open && (
         <div className="movie-actions-dropdown" role="menu">
+          <div
+            className="movie-actions-rating"
+            role="group"
+            aria-label="Arvosana"
+          >
+            {STARS.map((star) => (
+              <button
+                key={star}
+                type="button"
+                className="movie-actions-star"
+                aria-label={`${star} tähteä`}
+                onClick={() => rateMovie(star)}
+              >
+                <i
+                  className={`bi ${star <= (rating ?? 0) ? 'bi-star-fill text-warning' : 'bi-star'}`}
+                ></i>
+              </button>
+            ))}
+          </div>
+
           <button
             type="button"
             className="movie-actions-item"

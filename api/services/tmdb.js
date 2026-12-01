@@ -46,7 +46,6 @@ const toMovie = (movie) => ({
   overview: movie.overview,
   posterPath: movie.poster_path,
   releaseDate: movie.release_date,
-  voteAverage: movie.vote_average,
   genreIds: movie.genre_ids ?? movie.genres?.map((genre) => genre.id) ?? []
 })
 

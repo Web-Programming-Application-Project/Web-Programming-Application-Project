@@ -37,7 +37,6 @@ const movie = {
   overview: '',
   posterPath: '/poster.jpg',
   releaseDate: '1999-03-31',
-  voteAverage: 8.2,
   genreIds: [28]
 }
 

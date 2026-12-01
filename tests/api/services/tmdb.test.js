@@ -37,7 +37,6 @@ const mapped = (id) => ({
   overview: 'Overview',
   posterPath: `/poster-${id}.jpg`,
   releaseDate: '2026-01-01',
-  voteAverage: 7.5,
   genreIds: [27]
 })
 
