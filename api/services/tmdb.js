@@ -16,12 +16,24 @@ const searchTtl = Number(process.env.TMDB_SEARCH_TTL_MS || 5 * 60 * 1000)
 const movieTtl = Number(process.env.TMDB_MOVIE_TTL_MS || 24 * 60 * 60 * 1000)
 
 
+const maxCacheEntries = Number(process.env.TMDB_CACHE_MAX_ENTRIES || 500)
+
+// cache vuoto fix
+const evict = () => {
+  const now = Date.now()
+  for (const [key, entry] of cache) {
+    if (now >= entry.expires) cache.delete(key)
+  }
+  while (cache.size >= maxCacheEntries) cache.delete(cache.keys().next().value)
+}
+
 const cached = (key, ttl, load) => {
   const entry = cache.get(key)
-  if (entry && Date.now() - entry.at < ttl) return entry.promise
+  if (entry && Date.now() < entry.expires) return entry.promise
 
+  evict()
   const promise = load()
-  cache.set(key, { at: Date.now(), promise })
+  cache.set(key, { expires: Date.now() + ttl, promise })
   promise.catch(() => cache.delete(key))
   return promise
 }
