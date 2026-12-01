@@ -21,9 +21,9 @@ function App() {
       <Navbar />
       <div id="container">
         <Routes>
-          <Route path="/" exact element={<Homepage />} />
-          <Route path="/login" exact element={<Loginpage />} />
-          <Route path="/register" exact element={<Registerpage />} />
+          <Route path="/" element={<Homepage />} />
+          <Route path="/login" element={<Loginpage />} />
+          <Route path="/register" element={<Registerpage />} />
           <Route path="/reset-password" element={<ResetPasswordpage />} />
           <Route element={<ProtectedRoute />}>
             <Route path="/profile" element={<Accountpage />} />
@@ -34,7 +34,7 @@ function App() {
           </Route>
           <Route path="/search" element={<Resultspage />} />
           <Route path="/shared/:token" element={<SharedListpage />} />
-          <Route path="/*" exact element={<NotFound />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
         <Footer />
       </div>
