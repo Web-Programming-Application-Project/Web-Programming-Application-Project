@@ -43,6 +43,25 @@ const findListById = async (id) => {
   return toList(result.rows[0])
 }
 
+const findListByShareToken = async (token) => {
+  const result = await pool.query(
+    `SELECT ${COLUMNS} FROM lists WHERE share_token = $1`,
+    [token]
+  )
+  return toList(result.rows[0])
+}
+
+const setShareToken = async (id, token) => {
+  const result = await pool.query(
+    `UPDATE lists
+     SET share_token = $2
+     WHERE id = $1
+     RETURNING ${COLUMNS}`,
+    [id, token]
+  )
+  return toList(result.rows[0])
+}
+
 const findListItems = async (listId) => {
   const result = await pool.query(
     `SELECT m.tmdb_id, li.added_at
@@ -86,4 +105,4 @@ const removeListItem = async ({ listId, tmdbId }) => {
   return { removed: result.rowCount > 0 }
 }
 
-export { createList, findListsByOwner, findListById, findListItems, addListItem, removeListItem }
+export { createList, findListsByOwner, findListById, findListByShareToken, setShareToken, findListItems, addListItem, removeListItem }

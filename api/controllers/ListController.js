@@ -1,8 +1,12 @@
+import crypto from 'node:crypto'
 import validator from 'validator'
-import { createList as createListModel, findListsByOwner, findListById, findListItems, addListItem as addListItemModel, removeListItem as removeListItemModel } from '../models/List.js'
+import { createList as createListModel, findListsByOwner, findListById, findListByShareToken, setShareToken, findListItems, addListItem as addListItemModel, removeListItem as removeListItemModel } from '../models/List.js'
 import { getMovieDetails } from '../services/tmdb.js'
 
 const MAX_NAME_LENGTH = 100
+const SHARE_TOKEN_PATTERN = /^[A-Za-z0-9_-]{32,128}$/
+
+const createShareToken = () => crypto.randomBytes(32).toString('base64url')
 
 const trimmed = (value) => (typeof value === 'string' ? value.trim() : '')
 
@@ -103,4 +107,59 @@ const removeListItem = async (req, res, next) => {
   }
 }
 
-export { getLists, createList, getList, addListItem, removeListItem }
+const shareList = async (req, res, next) => {
+  try {
+    const listId = parseId(req.params.id)
+    if (!listId) return res.status(400).json({ error: 'Virheellinen lista' })
+
+    const list = await findOwnedList(listId, req.user.id)
+    if (!list) return res.status(404).json({ error: 'Listaa ei löydy' })
+
+    if (list.shareToken) return res.status(200).json({ shareToken: list.shareToken })
+
+    const shareToken = createShareToken()
+    await setShareToken(list.id, shareToken)
+    res.status(200).json({ shareToken })
+  } catch (error) {
+    next(error)
+  }
+}
+
+const unshareList = async (req, res, next) => {
+  try {
+    const listId = parseId(req.params.id)
+    if (!listId) return res.status(400).json({ error: 'Virheellinen lista' })
+
+    const list = await findOwnedList(listId, req.user.id)
+    if (!list) return res.status(404).json({ error: 'Listaa ei löydy' })
+
+    await setShareToken(list.id, null)
+    res.status(200).json({ shared: false })
+  } catch (error) {
+    next(error)
+  }
+}
+
+const getSharedList = async (req, res, next) => {
+  try {
+    const { token } = req.params
+    if (typeof token !== 'string' || !SHARE_TOKEN_PATTERN.test(token))
+      return res.status(404).json({ error: 'Listaa ei löydy' })
+
+    const list = await findListByShareToken(token)
+    if (!list) return res.status(404).json({ error: 'Listaa ei löydy' })
+
+    const items = await findListItems(list.id)
+    const movies = await Promise.all(items.map((item) => getMovieDetails(item.tmdbId)))
+
+    // varmistetaan että kukaan ei näe kuka on listan luonu :D
+    res.status(200).json({
+      list: { name: list.name, createdAt: list.createdAt },
+      movies
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export { getLists, createList, getList, addListItem, removeListItem, shareList, unshareList, getSharedList }

@@ -12,6 +12,7 @@ import ProtectedRoute from './components/ProtectedRoute'
 import Listpage from './pages/Listpage'
 import Resultspage from './pages/Resultpage'
 import ListDetailpage from './pages/ListDetailpage'
+import SharedListpage from './pages/SharedListpage'
 
 function App() {
 
@@ -32,6 +33,7 @@ function App() {
             <Route path="/lists/:id" element={<ListDetailpage />} />
           </Route>
           <Route path="/search" element={<Resultspage />} />
+          <Route path="/shared/:token" element={<SharedListpage />} />
           <Route path="/*" exact element={<NotFound />} />
         </Routes>
         <Footer />

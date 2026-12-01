@@ -62,11 +62,16 @@ export default function ListDetailpage() {
               Lista on tyhjä. Lisää elokuvia etusivun tai haun plussapainikkeella.
             </p>
           ) : (
-            <div className="row g-3 g-md-4 mb-4">
+            <div className="d-flex flex-column gap-2 mb-4">
               {movies.map((movie) => (
-                <div key={movie.id} className="col-6 col-md-4 col-lg-3">
-                  <MovieCard movie={movie} listId={list.id} listName={list.name} onRemoved={handleRemoved} />
-                </div>
+                <MovieCard
+                  key={movie.id}
+                  movie={movie}
+                  listId={list.id}
+                  listName={list.name}
+                  onRemoved={handleRemoved}
+                  variant="row"
+                />
               ))}
             </div>
           )}
