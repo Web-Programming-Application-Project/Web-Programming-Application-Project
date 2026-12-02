@@ -22,3 +22,8 @@ docker compose up --build --force-recreate
 ```
 
 Yksittäiset: `npm test`, `npm run test:integration`, `npm run test:e2e`.
+
+nix-shelli
+```
+nix-shell && npm ci && dev
+```

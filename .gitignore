@@ -21,6 +21,9 @@ dist-ssr
 *.sln
 *.sw?
 
+# postgres data eg for nix shell
+.pgdata/
+
 # Playwright
 playwright-report/
 test-results/
