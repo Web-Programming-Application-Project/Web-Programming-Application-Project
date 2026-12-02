@@ -5,6 +5,9 @@ DROP TABLE IF EXISTS list_items;
 DROP TABLE IF EXISTS lists;
 DROP TABLE IF EXISTS movies;
 DROP TABLE IF EXISTS test;
+DROP TABLE IF EXISTS group_join_requests;
+DROP TABLE IF EXISTS group_members;
+DROP TABLE IF EXISTS groups;
 DROP TABLE IF EXISTS users;
 
 CREATE TABLE test (
@@ -20,6 +23,35 @@ CREATE TABLE users (
 );
 
 CREATE UNIQUE INDEX users_username_lower_idx ON users (lower(username));
+
+CREATE TABLE groups (
+    id BIGSERIAL PRIMARY KEY,
+    name TEXT NOT NULL,
+    owner_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    is_public BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE group_members (
+    group_id BIGINT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    role TEXT NOT NULL DEFAULT 'member' CHECK (role IN ('admin', 'member')),
+    joined_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (group_id, user_id)
+);
+
+CREATE TABLE group_join_requests (
+    id BIGSERIAL PRIMARY KEY,
+    group_id BIGINT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (group_id, user_id)
+);
+
+CREATE INDEX groups_owner_idx ON groups (owner_id);
+CREATE INDEX group_members_user_idx ON group_members (user_id);
+CREATE INDEX group_join_requests_group_idx ON group_join_requests (group_id, status);
 
 INSERT INTO test (description) VALUES ('bar'), ('baz'), ('qux');
 

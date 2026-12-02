@@ -13,6 +13,7 @@ import movieRouter from './routes/movieRouter.js'
 import listRouter from './routes/listRouter.js'
 import sharedRouter from './routes/sharedRouter.js'
 import ratingRouter from './routes/ratingRouter.js'
+import groupRouter from './routes/groupRouter.js'
 
 
 const app = express()
@@ -37,6 +38,8 @@ app.use('/api/movies', movieRouter)
 app.use('/api/lists', listRouter)
 app.use('/api/shared', sharedRouter)
 app.use('/api/ratings', ratingRouter)
+app.use('/api/groups', groupRouter)
+
 
 // healtti dblle
 app.get('/api/health', async (req, res) => {
