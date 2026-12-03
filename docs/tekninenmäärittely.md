@@ -544,7 +544,77 @@ classDiagram
 - Lomakkeet validoivat syötteen sekä selaimessa että palvelimella.
 - Virheet näytetään käyttäjälle suomeksi.
 
+### 8.2 Käyttöliittymäesimerkki ja suunnitelma
 
+Alla oleva kaavio esittää elokuvien hakunäkymän käyttöliittymän luonnoksena. Näkymä mukautuu eri näyttöleveyksille, ja hakutulokset näytetään elokuvakortteina.
+
+```mermaid
+flowchart TB
+    subgraph SivunRakenne["Elokuvapalvelu — elokuvien selaus"]
+        Suunnistus["Ylänavigaatio: Elokuvat | Ryhmät | Listat | Profiili / Kirjaudu"]
+        Otsikko["Otsikko: Findmovie"]
+        Haku["Hakukenttä: elokuvan nimi"]
+        Suodattimet["Suodattimet: genre | järjestys"]
+        Tulokset["Hakutulokset — responsiivinen korttiruudukko"]
+        Kortti1["Elokuvakortti: juliste | nimi | vuosi | arvosana | Tiedot"]
+        Kortti2["Elokuvakortti: juliste | nimi | vuosi | arvosana | Avaa"]
+        Tilat["Näkymätilat: lataus | ei tuloksia | virheilmoitus"]
+        Suunnistus --> Otsikko --> Haku --> Suodattimet --> Tulokset
+        Tulokset --> Kortti1
+        Tulokset --> Kortti2
+        Tulokset --> Tilat
+    end
+```
+
+Elokuvakortin avaaminen vie elokuvan tietosivulle. Arvostelun tekeminen ja omien listojen hallinta edellyttävät kirjautumista; julkisia elokuvia ja arvosteluja voi selata vierailijana.
+
+### 8.3 Käyttötapauskaavio
+
+Kaavio kuvaa ensimmäisen version käyttäjäroolit ja keskeiset käyttötapaukset. Ryhmän ylläpitäjä toimii myös ryhmän jäsenenä.
+
+```mermaid
+flowchart LR
+    Vierailija["Vierailija"]
+    Kayttaja["Rekisteröitynyt käyttäjä"]
+    Jasen["Ryhmän jäsen"]
+    Yllapitaja["Ryhmän ylläpitäjä"]
+
+    subgraph Palvelu["Elokuvaharrastajien yhteisöpalvelu"]
+        Selaa["Selaa ja hae elokuvia"]
+        LueArvostelut["Lue julkisia arvosteluja"]
+        AvaaJaettu["Avaa jaettu lista"]
+        Rekisteroidy["Rekisteröidy tai kirjaudu"]
+        Arvostele["Arvostele elokuva"]
+        HallitseProfiilia["Hallitse omaa profiilia"]
+        HallitseListoja["Luo ja hallitse omia listoja"]
+        JaaLista["Jaa lista linkillä"]
+        SelaaRyhmia["Selaa ja luo ryhmiä"]
+        LiityRyhma["Pyydä liittymistä ryhmään"]
+        RyhmanSisalto["Näe ryhmän sisältö ja lisää elokuvia"]
+        JasentenHallinta["Hyväksy tai poista ryhmän jäseniä"]
+        MuokkaaRyhma["Muokkaa ryhmää ja ylläpitäjiä"]
+    end
+
+    Vierailija --> Selaa
+    Vierailija --> LueArvostelut
+    Vierailija --> AvaaJaettu
+    Vierailija --> Rekisteroidy
+
+    Kayttaja --> Selaa
+    Kayttaja --> LueArvostelut
+    Kayttaja --> AvaaJaettu
+    Kayttaja --> Arvostele
+    Kayttaja --> HallitseProfiilia
+    Kayttaja --> HallitseListoja
+    Kayttaja --> JaaLista
+    Kayttaja --> SelaaRyhmia
+    Kayttaja --> LiityRyhma
+
+    Jasen --> RyhmanSisalto
+    Yllapitaja --> JasentenHallinta
+    Yllapitaja --> MuokkaaRyhma
+    Yllapitaja -. "on myös" .-> Jasen
+```
 ---
 
 ## 9. Tietoturva
