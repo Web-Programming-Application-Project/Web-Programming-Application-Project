@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../api.js'
 import MovieCard from '../components/moviecard/Moviecard.jsx'
+import ShareListButton from '../components/list/ShareListButton.jsx'
 import { useRatings } from '../services/useRatings.js'
 
 export default function ListDetailpage() {
   const { id } = useParams()
   const { ratings, rate } = useRatings()
   const [result, setResult] = useState({ list: null, movies: [], loading: true, error: '' })
+  const [ratingError, setRatingError] = useState('')
 
   useEffect(() => {
     let cancelled = false
@@ -40,6 +42,15 @@ export default function ListDetailpage() {
     }))
   }
 
+  async function handleRate(tmdbId, value) {
+    try {
+      await rate(tmdbId, value)
+      setRatingError('')
+    } catch (err) {
+      setRatingError(err.message)
+    }
+  }
+
   return (
     <div className="container py-4">
       <Link to="/lists" className="small text-decoration-none">
@@ -56,8 +67,15 @@ export default function ListDetailpage() {
         <p className="alert alert-danger mt-4" role="alert">{error}</p>
       ) : (
         <>
-          <h1 className="h3 mt-3 mb-1">{list.name}</h1>
-          <p className="text-muted mb-4">{movies.length} elokuvaa</p>
+          <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mt-3 mb-4">
+            <div>
+              <h1 className="h3 mb-1">{list.name}</h1>
+              <p className="text-muted mb-0">{movies.length} elokuvaa</p>
+            </div>
+            <ShareListButton listId={list.id} />
+          </div>
+
+          {ratingError && <p className="alert alert-danger" role="alert">{ratingError}</p>}
 
           {movies.length === 0 ? (
             <p className="text-muted">
@@ -73,7 +91,7 @@ export default function ListDetailpage() {
                   listName={list.name}
                   onRemoved={handleRemoved}
                   rating={ratings[movie.id]}
-                  onRate={rate}
+                  onRate={handleRate}
                   variant="row"
                 />
               ))}

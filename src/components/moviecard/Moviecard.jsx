@@ -1,6 +1,6 @@
 import { useAuth } from '../authContext.js'
 import AddToListButton from './AddToListButton.jsx'
-import MovieActionsMenu from './MovieActionsMenu.jsx'
+import RemoveFromListButton from './RemoveFromListButton.jsx'
 import './Moviecard.css'
 
 function MoviePoster({ movie, row }) {
@@ -33,7 +33,28 @@ function MovieRating({ rating, className }) {
   )
 }
 
-function MovieRowContent({ movie, rating }) {
+const STARS = [1, 2, 3, 4, 5]
+
+function MovieRatingInput({ tmdbId, rating, onRate }) {
+  return (
+    <span className="movie-rating-input" role="group" aria-label="Arvosana">
+      {STARS.map((star) => (
+        <button
+          key={star}
+          type="button"
+          className="movie-rating-star"
+          aria-label={`${star} tähteä`}
+          title={`${star} tähteä`}
+          onClick={() => onRate(tmdbId, star)}
+        >
+          <i className={`bi ${star <= (rating ?? 0) ? 'bi-star-fill text-warning' : 'bi-star'}`}></i>
+        </button>
+      ))}
+    </span>
+  )
+}
+
+function MovieRowContent({ movie, rating, onRate }) {
   const year = movie.releaseDate?.slice(0, 4)
 
   return (
@@ -43,7 +64,11 @@ function MovieRowContent({ movie, rating }) {
         <h5 className="card-title fs-6 mb-1">{movie.title}</h5>
         <p className="card-text small text-muted mb-0">
           {year}
-          <MovieRating rating={rating} className="ms-2" />
+          {onRate ? (
+            <MovieRatingInput tmdbId={movie.id} rating={rating} onRate={onRate} />
+          ) : (
+            <MovieRating rating={rating} className="ms-2" />
+          )}
         </p>
         {movie.overview && (
           <p className="movie-row-overview small text-muted mb-0 mt-2">{movie.overview}</p>
@@ -74,19 +99,17 @@ export default function MovieCard({ movie, listId, listName, onRemoved, rating, 
   const { user } = useAuth()
   const isRow = variant === 'row'
   const content = isRow
-    ? <MovieRowContent movie={movie} rating={rating} />
+    ? <MovieRowContent movie={movie} rating={rating} onRate={onRate} />
     : <MovieCardContent movie={movie} rating={rating} />
 
   return (
     <div className={`card movie-card border-0 shadow-sm${isRow ? ' movie-card--row' : ' h-100'}`}>
       {showActions && user && (listId ? (
-        <MovieActionsMenu
+        <RemoveFromListButton
           movie={movie}
           listId={listId}
           listName={listName}
           onRemoved={onRemoved}
-          rating={rating}
-          onRate={onRate}
         />
       ) : (
         <AddToListButton movie={movie} />
