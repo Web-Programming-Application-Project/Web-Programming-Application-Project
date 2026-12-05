@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { getLists, createList, getList, addListItem, removeListItem, shareList, unshareList } from '../controllers/ListController.js'
-import requireAuth from '../middleware/requireAuth.js'
+import { requireAuth } from '../middleware/auth.js'
 
 const router = Router()
 

@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { getRatings, setRating } from '../controllers/RatingController.js'
-import requireAuth from '../middleware/requireAuth.js'
+import { requireAuth } from '../middleware/auth.js'
 
 const router = Router()
 

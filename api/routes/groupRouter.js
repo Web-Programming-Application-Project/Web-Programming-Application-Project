@@ -9,8 +9,7 @@ import {
   leaveGroup,
   removeMember
 } from '../controllers/GroupController.js'
-import requireAuth from '../middleware/requireAuth.js'
-import optionalAuth from '../middleware/optionalAuth.js'
+import { requireAuth, optionalAuth } from '../middleware/auth.js'
 
 const router = Router()
 
