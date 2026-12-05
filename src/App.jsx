@@ -13,6 +13,8 @@ import Listpage from './pages/Listpage'
 import Resultspage from './pages/Resultpage'
 import ListDetailpage from './pages/ListDetailpage'
 import SharedListpage from './pages/SharedListpage'
+import Groupspage from './pages/Groupspage'
+import GroupDetailpage from './pages/GroupDetailpage'
 
 function App() {
 
@@ -31,6 +33,8 @@ function App() {
           <Route element={<ProtectedRoute />}>
             <Route path="/lists" element={<Listpage />} />
             <Route path="/lists/:id" element={<ListDetailpage />} />
+            <Route path="/groups" element={<Groupspage />} />
+            <Route path="/groups/:id" element={<GroupDetailpage />} />
           </Route>
           <Route path="/search" element={<Resultspage />} />
           <Route path="/shared/:token" element={<SharedListpage />} />
