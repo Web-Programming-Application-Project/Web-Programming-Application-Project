@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import axios from 'axios'
+import { api } from '../api.js'
 
 export function useCategories() {
   const [categories, setCategories] = useState([])
@@ -14,8 +14,8 @@ export function useCategories() {
     setError(null)
 
     // haetaan kategoriat backendistä
-    axios.get('/api/movies/genres')
-      .then(({ data }) => {
+    api('/movies/genres')
+      .then((data) => {
         if (!cancelled) setCategories(Array.isArray(data) ? data : [])
       })
       .catch((err) => {

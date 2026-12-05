@@ -21,6 +21,9 @@ function NavLinks({ user, onLogout }) {
             <NavLink className={linkClass} to="/lists">Lists</NavLink>
           </li>
           <li className="nav-item">
+            <NavLink className={linkClass} to="/groups">Groups</NavLink>
+          </li>
+          <li className="nav-item">
             <button type="button" className="nav-link" onClick={onLogout}>
               Logout
             </button>
