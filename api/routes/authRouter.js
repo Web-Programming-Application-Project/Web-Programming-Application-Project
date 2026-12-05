@@ -3,7 +3,7 @@ import rateLimit from 'express-rate-limit'
 import {
   register, login, me, logout, requestPasswordReset, confirmPasswordReset
 } from '../controllers/AuthController.js'
-import requireAuth from '../middleware/requireAuth.js'
+import { requireAuth } from '../middleware/auth.js'
 
 // routeja
 
