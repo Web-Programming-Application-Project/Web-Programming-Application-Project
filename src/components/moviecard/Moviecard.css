@@ -63,15 +63,11 @@
     transform: scale(1.05);
 }
 
-.movie-actions-menu {
+.movie-card .remove-from-list-button {
     position: absolute;
-    top: 50%;
-    right: 1rem;
-    z-index: 5;
-    transform: translateY(-50%);
-}
-
-.movie-actions-button {
+    top: 0.5rem;
+    right: 0.5rem;
+    z-index: 2;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -89,79 +85,40 @@
     transition: background-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out, transform 0.15s ease-in-out;
 }
 
-.movie-actions-button:hover,
-.movie-actions-button:focus-visible {
+.movie-card .remove-from-list-button:hover,
+.movie-card .remove-from-list-button:focus-visible {
     background-color: #fff;
     box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.3);
-    color: #000;
+    color: red;
     transform: scale(1.05);
 }
 
-.movie-actions-dropdown {
-    position: absolute;
-    top: calc(100% + 0.35rem);
-    right: 0;
-    z-index: 20;
-    min-width: 12rem;
-    padding: 0.35rem;
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    border-radius: 0.5rem;
-    background-color: #fff;
-    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+.movie-rating-input {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.1rem;
+    margin-left: 0.35rem;
 }
 
-.movie-actions-item {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    width: 100%;
-    padding: 0.5rem 0.65rem;
+.movie-rating-star {
+    padding: 0;
     border: 0;
-    border-radius: 0.35rem;
     background: none;
     color: #212529;
     font-size: 0.9rem;
-    text-align: left;
-    white-space: nowrap;
+    line-height: 1;
     cursor: pointer;
 }
 
-.movie-actions-item:hover,
-.movie-actions-item:focus-visible {
-    background-color: #f1f3f5;
-}
-
-.movie-actions-item:disabled {
-    opacity: 0.65;
-    cursor: default;
-}
-
-.movie-actions-rating {
-    display: flex;
-    flex-wrap: nowrap;
-    padding: 0.25rem 0.35rem 0.5rem;
-}
-
-.movie-actions-star {
-    padding: 0 0.1rem;
-    border: 0;
-    background: none;
-    color: #212529;
-    font-size: 1rem;
-    cursor: pointer;
-}
-
-.movie-actions-error {
-    margin: 0.35rem 0.35rem 0.15rem;
-    color: #dc3545;
-    font-size: 0.8rem;
+.movie-rating-star:hover,
+.movie-rating-star:focus-visible {
+    transform: scale(1.15);
 }
 
 /* listojen moviecard tyylittelyt */
 .movie-card.movie-card--row {
     flex-direction: row;
     align-items: stretch;
-    overflow: visible;
 }
 
 .movie-card--row .movie-card-open {
@@ -176,8 +133,6 @@
     height: 8.25rem;
     flex: 0 0 auto;
     object-fit: cover;
-    border-top-left-radius: var(--bs-card-border-radius);
-    border-bottom-left-radius: var(--bs-card-border-radius);
 }
 
 .movie-card--row .movie-row-body {
@@ -186,6 +141,17 @@
     justify-content: center;
     min-width: 0;
     padding: 0.9rem 3.5rem 0.9rem 1rem;
+}
+
+.movie-card--row .remove-from-list-button {
+    top: 50%;
+    right: 1rem;
+    transform: translateY(-50%);
+}
+
+.movie-card--row .remove-from-list-button:hover,
+.movie-card--row .remove-from-list-button:focus-visible {
+    transform: translateY(-50%) scale(1.05);
 }
 
 .movie-row-overview {
@@ -205,7 +171,7 @@
         padding: 0.75rem 3.25rem 0.75rem 0.75rem;
     }
 
-    .movie-actions-menu {
+    .movie-card--row .remove-from-list-button {
         right: 0.75rem;
     }
 
