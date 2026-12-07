@@ -29,7 +29,8 @@ app.use(express.json())
 app.use(express.urlencoded({ extended: false }))
 app.use(cookieParser())
 
-// csrf tähä
+// csrf suojaus kaikille reiteille serveri laittaa tokenin evästeeseen
+// vaatii sen mukana x csrf token otsikossa kaikissa muutoksissa
 app.use(csrfProtection)
 
 app.use('/api/tests', testRouter)
