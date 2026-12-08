@@ -7,7 +7,10 @@ import {
   getJoinRequests,
   updateJoinRequest,
   leaveGroup,
-  removeMember
+  removeMember,
+  renameGroup,
+  promoteMember,
+  deleteGroup
 } from '../controllers/GroupController.js'
 import { requireAuth, optionalAuth } from '../middleware/auth.js'
 
@@ -21,5 +24,9 @@ router.get('/:id/join-requests', requireAuth, getJoinRequests)
 router.patch('/:id/join-requests/:userId', requireAuth, updateJoinRequest)
 router.delete('/:id/members/me', requireAuth, leaveGroup)
 router.delete('/:id/members/:userId', requireAuth, removeMember)
+router.patch('/:id', requireAuth, renameGroup)
+router.patch('/:id/members/:userId', requireAuth, promoteMember)
+router.delete('/:id', requireAuth, deleteGroup)
+
 
 export default router

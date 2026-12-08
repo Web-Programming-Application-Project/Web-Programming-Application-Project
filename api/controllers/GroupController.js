@@ -10,6 +10,9 @@ import {
   findJoinRequests,
   updateJoinRequest as updateJoinRequestModel,
   removeMember as removeMemberModel,
+  promoteMember as promoteMemberModel,
+  renameGroup as renameGroupModel,
+  deleteGroup as deleteGroupModel,
   countAdmins
 } from '../models/Group.js'
 
@@ -44,6 +47,22 @@ const publicGroup = (group) => ({
   memberCount: group.memberCount,
   createdAt: group.createdAt
 })
+
+const withGroupAdmin = (message, action) => async (req, res, next) => {
+  try {
+    const groupId = parseId(req.params.id)
+    if (!groupId) return res.status(400).json({ error: 'Virheellinen ryhmä' })
+
+    const membership = await findMembership(groupId, req.user.id)
+    if (!membership) return res.status(404).json({ error: 'Ryhmää ei löydy' })
+    if (membership.role !== 'admin')
+      return res.status(403).json({ error: `Vain ylläpitäjä voi ${message}` })
+
+    await action(req, res, groupId)
+  } catch (error) {
+    next(error)
+  }
+}
 
 const getGroups = async (req, res, next) => {
   try {
@@ -208,6 +227,40 @@ const removeMember = async (req, res, next) => {
   }
 }
 
+const promoteMember = withGroupAdmin('ylentää jäseniä', async (req, res, groupId) => {
+  const userId = parseId(req.params.userId)
+  if (!userId) return res.status(400).json({ error: 'Virheellinen pyyntö' })
+
+  const target = await findMembership(groupId, userId)
+  if (!target) return res.status(404).json({ error: 'Jäsentä ei löydy' })
+  if (target.role === 'admin')
+    return res.status(409).json({ error: 'Jäsen on jo ylläpitäjä' })
+
+  const { promoted, membership } = await promoteMemberModel({ groupId, userId })
+  if (!promoted) return res.status(404).json({ error: 'Jäsentä ei löydy' })
+
+  res.status(200).json({ membership })
+})
+
+const renameGroup = withGroupAdmin('nimetä ryhmän uudelleen', async (req, res, groupId) => {
+  const name = parseName(req.body)
+  if (!name)
+    return res.status(400).json({ error: `Anna ryhmälle nimi (1–${MAX_NAME_LENGTH} merkkiä)` })
+
+  const group = await renameGroupModel({ groupId, name })
+  if (!group) return res.status(404).json({ error: 'Ryhmää ei löydy' })
+
+  res.status(200).json({ group })
+})
+
+const deleteGroup = withGroupAdmin('poistaa ryhmän', async (req, res, groupId) => {
+  const { deleted } = await deleteGroupModel(groupId)
+  if (!deleted) return res.status(404).json({ error: 'Ryhmää ei löydy' })
+
+  res.status(204).end()
+})
+
+
 export {
   parseId,
   getGroups,
@@ -217,5 +270,8 @@ export {
   getJoinRequests,
   updateJoinRequest,
   leaveGroup,
+  promoteMember,
+  renameGroup,
+  deleteGroup,
   removeMember
 }

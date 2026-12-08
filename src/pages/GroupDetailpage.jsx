@@ -1,40 +1,73 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api.js'
+import './GroupDetailpage.css'
 
 const memberLabel = (count) => `${count} ${count === 1 ? 'jäsen' : 'jäsentä'}`
 
 const formatDate = (value) => new Date(value).toLocaleDateString('fi-FI')
 
+const MAX_NAME_LENGTH = 100
+
+const emptyResult = {
+  group: null,
+  membership: null,
+  members: [],
+  joinRequests: [],
+  joinRequest: null,
+  loading: true,
+  error: ''
+}
+
+const resetResult = (current, id) => (
+  current.group && String(current.group.id) === String(id)
+    ? { ...current, error: '' }
+    : { ...emptyResult }
+)
+
+const toResult = (data) => ({
+  group: data.group,
+  membership: data.membership ?? null,
+  members: data.members ?? [],
+  joinRequests: data.joinRequests ?? [],
+  joinRequest: data.joinRequest ?? null,
+  loading: false,
+  error: ''
+})
+
+const isGroupAdmin = (membership) => membership?.role === 'admin'
+
+const countAdmins = (members) => members.filter((member) => member.role === 'admin').length
+
+const cannotLeaveGroup = (isAdmin, members) => Boolean(isAdmin && countAdmins(members) <= 1)
+
+
 function JoinRequestsCard({ requests, busy, onUpdate }) {
   return (
-    <div className="card shadow-sm mb-4">
-      <div className="card-body">
-        <h2 className="h5 mb-3">Liittymispyynnöt</h2>
+    <div className="group-panel">
+      <div className="group-panel__body">
+        <h2 className="group-panel__title">Liittymispyynnöt</h2>
 
         {requests.length === 0 ? (
-          <p className="text-muted mb-0">Ei uusia liittymispyyntöjä.</p>
+          <p className="group-panel__empty">Ei uusia liittymispyyntöjä.</p>
         ) : (
-          <ul className="list-group list-group-flush">
+          <ul className="group-list">
             {requests.map((request) => {
               const isBusy = busy === `request-${request.userId}`
 
               return (
-                <li
-                  key={request.userId}
-                  className="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2 px-0"
-                >
-                  <div>
-                    <span className="fw-semibold">{request.username}</span>
-                    <div className="small text-muted">
+                <li key={request.userId} className="group-list__item">
+                  <div className="group-list__main">
+                    <span className="group-list__name">{request.username}</span>
+                    <div className="group-list__meta">
                       Pyydetty {formatDate(request.createdAt)}
                     </div>
                   </div>
 
-                  <div className="d-flex gap-2">
+                  <div className="group-list__actions">
                     <button
                       type="button"
-                      className="btn btn-success btn-sm"
+                      className="group-button group-button--small group-button--success"
                       onClick={() => onUpdate(request.userId, 'approved')}
                       disabled={isBusy}
                     >
@@ -42,7 +75,7 @@ function JoinRequestsCard({ requests, busy, onUpdate }) {
                     </button>
                     <button
                       type="button"
-                      className="btn btn-outline-danger btn-sm"
+                      className="group-button group-button--small group-button--outline-danger"
                       onClick={() => onUpdate(request.userId, 'rejected')}
                       disabled={isBusy}
                     >
@@ -59,131 +92,467 @@ function JoinRequestsCard({ requests, busy, onUpdate }) {
   )
 }
 
-function MembersCard({ members, currentUserId, isAdmin, busy, onRemove }) {
+function RoleBadge({ role }) {
+  const isAdmin = role === 'admin'
+
   return (
-    <div className="card shadow-sm mb-4">
-      <div className="card-body">
-        <h2 className="h5 mb-3">Jäsenet</h2>
+    <span className={`group-tag group-tag--${isAdmin ? 'admin' : 'member'}`}>
+      {isAdmin ? 'Ylläpitäjä' : 'Jäsen'}
+    </span>
+  )
+}
 
-        <ul className="list-group list-group-flush">
-          {members.map((member) => {
-            const isSelf = String(member.id) === String(currentUserId)
+function MemberActions({ member, busy, onRemove, onPromote }) {
+  const promoting = busy === `promote-${member.id}`
+  const removing = busy === `remove-${member.id}`
 
-            return (
-              <li
-                key={member.id}
-                className="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2 px-0"
-              >
-                <div>
-                  <i className="bi bi-person-circle me-2" aria-hidden="true"></i>
-                  <span className="fw-semibold">{member.username}</span>
-                  {isSelf && <span className="badge text-bg-light ms-2">Sinä</span>}
-                  <span className={`badge ms-2 ${member.role === 'admin' ? 'text-bg-primary' : 'text-bg-secondary'}`}>
-                    {member.role === 'admin' ? 'Ylläpitäjä' : 'Jäsen'}
-                  </span>
-                  <div className="small text-muted mt-1">
-                    Liittynyt {formatDate(member.joinedAt)}
-                  </div>
-                </div>
+  return (
+    <div className="group-member-actions">
+      <button
+        type="button"
+        className="group-button group-button--small group-button--outline-primary"
+        onClick={() => onPromote(member)}
+        disabled={promoting}
+      >
+        {promoting ? 'Ylennetään…' : 'Ylennä ylläpitäjäksi'}
+      </button>
+      <button
+        type="button"
+        className="group-button group-button--small group-button--outline-danger"
+        onClick={() => onRemove(member)}
+        disabled={removing}
+      >
+        {removing ? 'Poistetaan…' : 'Poista'}
+      </button>
+    </div>
+  )
+}
 
-                {isAdmin && member.role !== 'admin' && (
-                  <button
-                    type="button"
-                    className="btn btn-outline-danger btn-sm"
-                    onClick={() => onRemove(member)}
-                    disabled={busy === `remove-${member.id}`}
-                  >
-                    {busy === `remove-${member.id}` ? 'Poistetaan…' : 'Poista'}
-                  </button>
-                )}
-              </li>
-            )
-          })}
+function MemberRow({ member, currentUserId, isAdmin, busy, onRemove, onPromote }) {
+  const isSelf = String(member.id) === String(currentUserId)
+
+  return (
+    <li className="group-list__item">
+      <div className="group-list__main">
+        <i className="bi bi-person-circle group-list__icon" aria-hidden="true"></i>
+        <span className="group-list__name">{member.username}</span>
+        {isSelf && <span className="group-tag group-tag--self">Sinä</span>}
+        <RoleBadge role={member.role} />
+        <div className="group-list__meta">
+          Liittynyt {formatDate(member.joinedAt)}
+        </div>
+      </div>
+
+      {isAdmin && member.role !== 'admin' && (
+        <MemberActions
+          member={member}
+          busy={busy}
+          onRemove={onRemove}
+          onPromote={onPromote}
+        />
+      )}
+    </li>
+  )
+}
+
+function MembersCard({ members, currentUserId, isAdmin, busy, onRemove, onPromote }) {
+  return (
+    <div className="group-panel">
+      <div className="group-panel__body">
+        <h2 className="group-panel__title">Jäsenet</h2>
+
+        <ul className="group-list">
+          {members.map((member) => (
+            <MemberRow
+              key={member.id}
+              member={member}
+              currentUserId={currentUserId}
+              isAdmin={isAdmin}
+              busy={busy}
+              onRemove={onRemove}
+              onPromote={onPromote}
+            />
+          ))}
         </ul>
       </div>
     </div>
   )
 }
 
+function PendingJoinNotice() {
+  return (
+    <p className="group-alert group-alert--info" role="status">
+      <span className="group-spinner" role="status" aria-hidden="true"></span>
+      Liittymispyyntösi on käsittelyssä. Ryhmän ylläpitäjä hyväksyy sen pian.
+    </p>
+  )
+}
+
+function JoinForm({ group, joinRequest, busy, onJoin }) {
+  const joining = busy === 'join'
+
+  return (
+    <>
+      <p className="group-panel__text">
+        {group.isPublic ? 'Tämä on julkinen ryhmä.' : 'Tämä on yksityinen ryhmä.'}{' '}
+        Lähetä liittymispyyntö, niin ryhmän ylläpitäjä voi hyväksyä sen.
+      </p>
+
+      {joinRequest?.status === 'rejected' && (
+        <p className="group-alert group-alert--warning" role="alert">
+          Liittymispyyntösi hylättiin. Voit lähettää uuden pyynnön.
+        </p>
+      )}
+
+      <button
+        type="button"
+        className="group-button group-button--primary"
+        onClick={onJoin}
+        disabled={joining}
+      >
+        {joining ? 'Lähetetään…' : 'Pyydä liittymistä'}
+      </button>
+    </>
+  )
+}
+
 function JoinSection({ group, joinRequest, busy, onJoin }) {
   return (
-    <div className="card shadow-sm mb-4">
-      <div className="card-body">
-        <h2 className="h5 mb-2">Liity ryhmään</h2>
+    <div className="group-panel">
+      <div className="group-panel__body">
+        <h2 className="group-panel__title">Liity ryhmään</h2>
 
         {joinRequest?.status === 'pending' ? (
-          <p className="alert alert-info mb-0" role="status">
-            <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-            Liittymispyyntösi on käsittelyssä. Ryhmän ylläpitäjä hyväksyy sen pian.
-          </p>
+          <PendingJoinNotice />
         ) : (
-          <>
-            <p className="text-muted mb-3">
-              {group.isPublic ? 'Tämä on julkinen ryhmä.' : 'Tämä on yksityinen ryhmä.'}{' '}
-              Lähetä liittymispyyntö, niin ryhmän ylläpitäjä voi hyväksyä sen.
-            </p>
-
-            {joinRequest?.status === 'rejected' && (
-              <p className="alert alert-warning" role="alert">
-                Liittymispyyntösi hylättiin. Voit lähettää uuden pyynnön.
-              </p>
-            )}
-
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={onJoin}
-              disabled={busy === 'join'}
-            >
-              {busy === 'join' ? 'Lähetetään…' : 'Pyydä liittymistä'}
-            </button>
-          </>
+          <JoinForm
+            group={group}
+            joinRequest={joinRequest}
+            busy={busy}
+            onJoin={onJoin}
+          />
         )}
       </div>
     </div>
   )
 }
 
-const emptyResult = {
-  group: null,
-  membership: null,
-  members: [],
-  joinRequests: [],
-  joinRequest: null,
-  loading: true,
-  error: ''
+function RenameGroupForm({ busy, renameName, onRenameNameChange, onCancelRename, onRename }) {
+  const saving = busy === 'rename'
+
+  return (
+    <form className="group-admin-form" onSubmit={onRename}>
+      <input
+        className="group-admin-form__input"
+        type="text"
+        value={renameName}
+        onChange={(event) => onRenameNameChange(event.target.value)}
+        maxLength={MAX_NAME_LENGTH}
+        aria-label="Ryhmän uusi nimi"
+        required
+      />
+      <button type="submit" className="group-button group-button--primary" disabled={saving}>
+        {saving ? 'Tallennetaan…' : 'Tallenna'}
+      </button>
+      <button
+        type="button"
+        className="group-button group-button--outline-secondary"
+        onClick={onCancelRename}
+      >
+        Peruuta
+      </button>
+    </form>
+  )
 }
 
-export default function GroupDetailpage() {
-  const { id } = useParams()
-  const navigate = useNavigate()
+function AdminActions({ busy, onStartRename, onDelete }) {
+  const deleting = busy === 'delete'
+
+  return (
+    <div className="group-admin-actions">
+      <button
+        type="button"
+        className="group-button group-button--outline-primary"
+        onClick={onStartRename}
+      >
+        Nimeä uudelleen
+      </button>
+      <button
+        type="button"
+        className="group-button group-button--outline-danger"
+        onClick={onDelete}
+        disabled={deleting}
+      >
+        {deleting ? 'Poistetaan…' : 'Poista ryhmä'}
+      </button>
+    </div>
+  )
+}
+
+function AdminPanel({
+  busy,
+  renaming,
+  renameName,
+  onRenameNameChange,
+  onStartRename,
+  onCancelRename,
+  onRename,
+  onDelete,
+  onClose
+}) {
+  return (
+    <div className="group-panel" id="group-admin-panel">
+      <div className="group-panel__body">
+        <div className="group-panel__header">
+          <h2 className="group-panel__title">Ryhmän hallinta</h2>
+          <button
+            type="button"
+            className="group-button group-button--small group-button--outline-secondary"
+            onClick={onClose}
+          >
+            Sulje
+          </button>
+        </div>
+
+        {renaming ? (
+          <RenameGroupForm
+            busy={busy}
+            renameName={renameName}
+            onRenameNameChange={onRenameNameChange}
+            onCancelRename={onCancelRename}
+            onRename={onRename}
+          />
+        ) : (
+          <AdminActions
+            busy={busy}
+            onStartRename={onStartRename}
+            onDelete={onDelete}
+          />
+        )}
+      </div>
+    </div>
+  )
+}
+
+
+function GroupVisibilityBadge({ isPublic }) {
+  return (
+    <span className={`group-tag group-tag--${isPublic ? 'public' : 'private'}`}>
+      {isPublic ? 'Julkinen' : 'Yksityinen'}
+    </span>
+  )
+}
+
+function MembershipBadge({ isAdmin }) {
+  return (
+    <span className={`group-tag group-tag--${isAdmin ? 'admin' : 'member'}`}>
+      {isAdmin ? 'Ylläpitäjä' : 'Jäsen'}
+    </span>
+  )
+}
+
+function LeaveGroupButton({ busy, cannotLeave, onLeave }) {
+  const leaving = busy === 'leave'
+
+  return (
+    <button
+      type="button"
+      className="group-button group-button--outline-danger"
+      onClick={onLeave}
+      disabled={leaving || cannotLeave}
+    >
+      {leaving ? 'Poistutaan…' : 'Poistu ryhmästä'}
+    </button>
+  )
+}
+
+
+function GroupHeader({
+  group,
+  membership,
+  isAdmin,
+  cannotLeave,
+  busy,
+  onLeave,
+  adminPanelOpen,
+  onToggleAdmin
+}) {
+  return (
+    <div className="group-header">
+      <div className="group-header__main">
+        <h1 className="group-header__title">{group.name}</h1>
+        <div className="group-header__meta">
+          <span>{memberLabel(group.memberCount)}</span>
+          <GroupVisibilityBadge isPublic={group.isPublic} />
+          {membership && <MembershipBadge isAdmin={isAdmin} />}
+        </div>
+      </div>
+
+      {membership && (
+        <div className="group-header__actions">
+          <div className="group-header__buttons">
+            {isAdmin && (
+              <button
+                type="button"
+                className="group-button group-button--outline-primary"
+                onClick={onToggleAdmin}
+                aria-expanded={adminPanelOpen}
+                aria-controls="group-admin-panel"
+              >
+                Ryhmän hallinta
+              </button>
+            )}
+
+            <LeaveGroupButton
+              busy={busy}
+              cannotLeave={cannotLeave}
+              onLeave={onLeave}
+            />
+          </div>
+
+          {cannotLeave && (
+            <div className="group-header__leave-hint">
+              Ainoana ylläpitäjänä et voi poistua ryhmästä.
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+
+function MemberView({ membership, members, joinRequests, isAdmin, actions }) {
+  return (
+    <>
+      {isAdmin && actions.adminPanelOpen && (
+        <AdminPanel
+          busy={actions.busy}
+          renaming={actions.renaming}
+          renameName={actions.renameName}
+          onRenameNameChange={actions.setRenameName}
+          onStartRename={actions.startRename}
+          onCancelRename={actions.cancelRename}
+          onRename={actions.renameGroup}
+          onDelete={actions.deleteGroup}
+          onClose={actions.closeAdminPanel}
+        />
+      )}
+
+      {isAdmin && (
+        <JoinRequestsCard
+          requests={joinRequests}
+          busy={actions.busy}
+          onUpdate={actions.updateJoinRequest}
+        />
+      )}
+
+      <MembersCard
+        members={members}
+        currentUserId={membership.userId}
+        isAdmin={isAdmin}
+        busy={actions.busy}
+        onRemove={actions.removeMember}
+        onPromote={actions.promoteMember}
+      />
+    </>
+  )
+}
+
+function GroupErrors({ error, actionError }) {
+  return (
+    <>
+      {error && <p className="group-alert group-alert--danger" role="alert">{error}</p>}
+      {actionError && (
+        <p className="group-alert group-alert--danger" role="alert">{actionError}</p>
+      )}
+    </>
+  )
+}
+
+function GroupContent({ group, membership, members, joinRequests, joinRequest, error, actions }) {
+  const isAdmin = isGroupAdmin(membership)
+  const cannotLeave = cannotLeaveGroup(isAdmin, members)
+
+  return (
+    <>
+      <GroupHeader
+        group={group}
+        membership={membership}
+        isAdmin={isAdmin}
+        cannotLeave={cannotLeave}
+        busy={actions.busy}
+        onLeave={actions.leaveGroup}
+        adminPanelOpen={actions.adminPanelOpen}
+        onToggleAdmin={actions.toggleAdminPanel}
+      />
+
+      <GroupErrors error={error} actionError={actions.actionError} />
+
+      {membership ? (
+        <MemberView
+          membership={membership}
+          members={members}
+          joinRequests={joinRequests}
+          isAdmin={isAdmin}
+          actions={actions}
+        />
+      ) : (
+        <JoinSection
+          group={group}
+          joinRequest={joinRequest}
+          busy={actions.busy}
+          onJoin={actions.joinGroup}
+        />
+      )}
+    </>
+  )
+}
+
+
+function GroupPage({ group, membership, members, joinRequests, joinRequest, loading, error, actions }) {
+  if (loading) {
+    return (
+      <div className="group-detail__loading">
+        <span className="group-spinner" role="status" aria-hidden="true"></span>
+        Ladataan ryhmää…
+      </div>
+    )
+  }
+
+  if (!group) {
+    return (
+      <p className="group-alert group-alert--danger group-detail__error" role="alert">
+        {error}
+      </p>
+    )
+  }
+
+  return (
+    <GroupContent
+      group={group}
+      membership={membership}
+      members={members}
+      joinRequests={joinRequests}
+      joinRequest={joinRequest}
+      error={error}
+      actions={actions}
+    />
+  )
+}
+
+function useGroupData(id) {
   const [reloadKey, setReloadKey] = useState(0)
   const [result, setResult] = useState(emptyResult)
-  const [actionError, setActionError] = useState('')
-  const [busy, setBusy] = useState('')
 
   useEffect(() => {
     let cancelled = false
 
-    setResult((current) => (
-      current.group && String(current.group.id) === String(id)
-        ? { ...current, error: '' }
-        : { ...emptyResult }
-    ))
+    setResult((current) => resetResult(current, id))
 
     api(`/groups/${id}`)
       .then((data) => {
-        if (cancelled) return
-
-        setResult({
-          group: data.group,
-          membership: data.membership ?? null,
-          members: data.members ?? [],
-          joinRequests: data.joinRequests ?? [],
-          joinRequest: data.joinRequest ?? null,
-          loading: false,
-          error: ''
-        })
+        if (!cancelled) setResult(toResult(data))
       })
       .catch((err) => {
         if (!cancelled) {
@@ -196,12 +565,14 @@ export default function GroupDetailpage() {
     }
   }, [id, reloadKey])
 
-  const { group, membership, members, joinRequests, joinRequest, loading, error } = result
-  const isAdmin = membership?.role === 'admin'
-  const adminCount = members.filter((member) => member.role === 'admin').length
-  const cannotLeave = Boolean(isAdmin && adminCount <= 1)
-
   const refresh = () => setReloadKey((key) => key + 1)
+
+  return { ...result, refresh }
+}
+
+function useGroupActionState(refresh) {
+  const [actionError, setActionError] = useState('')
+  const [busy, setBusy] = useState('')
 
   async function runAction(action, request) {
     setActionError('')
@@ -210,13 +581,19 @@ export default function GroupDetailpage() {
     try {
       await request()
       refresh()
+      return true
     } catch (err) {
       setActionError(err.message)
+      return false
     } finally {
       setBusy('')
     }
   }
 
+  return { actionError, busy, setActionError, setBusy, runAction }
+}
+
+function useMemberActions({ id, group, navigate, runAction, setActionError, setBusy }) {
   const joinGroup = () => runAction('join', () => (
     api(`/groups/${id}/join-requests`, { method: 'POST' })
   ))
@@ -236,6 +613,14 @@ export default function GroupDetailpage() {
     ))
   }
 
+  function promoteMember(member) {
+    if (!window.confirm(`Ylennetäänkö ${member.username} ylläpitäjäksi?`)) return
+
+    runAction(`promote-${member.id}`, () => (
+      api(`/groups/${id}/members/${member.id}`, { method: 'PATCH' })
+    ))
+  }
+
   async function leaveGroup() {
     if (!window.confirm(`Poistutaanko ryhmästä ${group.name}?`)) return
 
@@ -252,88 +637,143 @@ export default function GroupDetailpage() {
     }
   }
 
+  return {
+    joinGroup,
+    updateJoinRequest,
+    removeMember,
+    promoteMember,
+    leaveGroup
+  }
+}
+
+function useAdminActions({ id, group, navigate, runAction, setActionError, setBusy }) {
+  const [renaming, setRenaming] = useState(false)
+  const [renameName, setRenameName] = useState('')
+
+  function startRename() {
+    setRenameName(group.name)
+    setRenaming(true)
+  }
+
+  function cancelRename() {
+    setRenaming(false)
+  }
+
+  async function renameGroup(event) {
+    event.preventDefault()
+    const name = renameName.trim()
+    if (!name) {
+      setActionError('Anna ryhmälle nimi')
+      return
+    }
+
+    const succeeded = await runAction('rename', () => (
+      api(`/groups/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ name })
+      })
+    ))
+
+    if (succeeded) setRenaming(false)
+  }
+
+  async function deleteGroup() {
+    if (!window.confirm(`Poistetaanko ryhmä ${group.name}? Tämä poistaa myös kaikki jäsenyydet.`)) return
+
+    setActionError('')
+    setBusy('delete')
+
+    try {
+      await api(`/groups/${id}`, { method: 'DELETE' })
+      navigate('/groups', { replace: true })
+    } catch (err) {
+      setActionError(err.message)
+    } finally {
+      setBusy('')
+    }
+  }
+
+  return {
+    renaming,
+    renameName,
+    setRenameName,
+    startRename,
+    cancelRename,
+    renameGroup,
+    deleteGroup
+  }
+}
+
+function useAdminPanel() {
+  const [adminPanelOpen, setAdminPanelOpen] = useState(false)
+
+  const toggleAdminPanel = () => setAdminPanelOpen((open) => !open)
+  const closeAdminPanel = () => setAdminPanelOpen(false)
+
+  return { adminPanelOpen, toggleAdminPanel, closeAdminPanel }
+}
+
+function useGroupActions({ id, group, navigate, refresh }) {
+  const { actionError, busy, setActionError, setBusy, runAction } = useGroupActionState(refresh)
+  const memberActions = useMemberActions({
+    id,
+    group,
+    navigate,
+    runAction,
+    setActionError,
+    setBusy
+  })
+  const adminActions = useAdminActions({
+    id,
+    group,
+    navigate,
+    runAction,
+    setActionError,
+    setBusy
+  })
+  const adminPanel = useAdminPanel()
+
+  return {
+    actionError,
+    busy,
+    ...memberActions,
+    ...adminActions,
+    ...adminPanel
+  }
+}
+
+export default function GroupDetailpage() {
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const {
+    group,
+    membership,
+    members,
+    joinRequests,
+    joinRequest,
+    loading,
+    error,
+    refresh
+  } = useGroupData(id)
+  const actions = useGroupActions({ id, group, navigate, refresh })
+
   return (
-    <div className="container py-4">
-      <Link to="/groups" className="small text-decoration-none">
-        <i className="bi bi-arrow-left me-1" aria-hidden="true"></i>
+    <div className="group-detail">
+      <Link to="/groups" className="group-detail__back">
+        <i className="bi bi-arrow-left group-detail__back-icon" aria-hidden="true"></i>
         Ryhmät
       </Link>
 
-      {loading ? (
-        <div className="text-center text-muted py-5">
-          <div className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></div>
-          Ladataan ryhmää…
-        </div>
-      ) : !group ? (
-        <p className="alert alert-danger mt-4" role="alert">{error}</p>
-      ) : (
-        <>
-          <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mt-3 mb-4">
-            <div>
-              <h1 className="h3 mb-1">{group.name}</h1>
-              <div className="d-flex flex-wrap align-items-center gap-2 text-muted">
-                <span>{memberLabel(group.memberCount)}</span>
-                <span className={`badge ${group.isPublic ? 'text-bg-success' : 'text-bg-secondary'}`}>
-                  {group.isPublic ? 'Julkinen' : 'Yksityinen'}
-                </span>
-                {membership && (
-                  <span className="badge text-bg-primary">
-                    {isAdmin ? 'Ylläpitäjä' : 'Jäsen'}
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {membership && (
-              <div className="text-end">
-                <button
-                  type="button"
-                  className="btn btn-outline-danger"
-                  onClick={leaveGroup}
-                  disabled={busy === 'leave' || cannotLeave}
-                >
-                  {busy === 'leave' ? 'Poistutaan…' : 'Poistu ryhmästä'}
-                </button>
-                {cannotLeave && (
-                  <div className="small text-muted mt-1">
-                    Ylläpitäjänä et voi poistua ryhmästä.
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-
-          {error && <p className="alert alert-danger" role="alert">{error}</p>}
-          {actionError && <p className="alert alert-danger" role="alert">{actionError}</p>}
-
-          {membership ? (
-            <>
-              {isAdmin && (
-                <JoinRequestsCard
-                  requests={joinRequests}
-                  busy={busy}
-                  onUpdate={updateJoinRequest}
-                />
-              )}
-
-              <MembersCard
-                members={members}
-                currentUserId={membership.userId}
-                isAdmin={isAdmin}
-                busy={busy}
-                onRemove={removeMember}
-              />
-            </>
-          ) : (
-            <JoinSection
-              group={group}
-              joinRequest={joinRequest}
-              busy={busy}
-              onJoin={joinGroup}
-            />
-          )}
-        </>
-      )}
+      <GroupPage
+        group={group}
+        membership={membership}
+        members={members}
+        joinRequests={joinRequests}
+        joinRequest={joinRequest}
+        loading={loading}
+        error={error}
+        actions={actions}
+      />
     </div>
   )
 }
