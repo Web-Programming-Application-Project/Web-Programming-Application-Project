@@ -63,7 +63,76 @@ Tämä on tekninen määrittely.
 
 ### 4.2 ER-Kaaviot
 
-WIP
+```mermaid
+erDiagram
+    USERS {
+        bigint id PK
+        text username UK
+        text email UK
+        text hashed_password
+    }
+
+    GROUPS {
+        bigint id PK
+        text name
+        bigint owner_id FK
+        boolean is_public
+        timestamptz created_at
+    }
+
+    GROUP_MEMBERS {
+        bigint group_id PK
+        bigint user_id PK
+        text role
+        timestamptz joined_at
+    }
+
+    GROUP_JOIN_REQUESTS {
+        bigint id PK
+        bigint group_id FK
+        bigint user_id FK
+        text status
+        timestamptz created_at
+    }
+
+    MOVIES {
+        bigint id PK
+        integer tmdb_id UK
+    }
+
+    LISTS {
+        bigint id PK
+        bigint owner_id FK
+        text name
+        text share_token UK
+        boolean is_hidden
+        timestamptz created_at
+    }
+
+    LIST_ITEMS {
+        bigint id PK
+        bigint list_id FK
+        bigint movie_id FK
+        timestamptz added_at
+    }
+
+    RATINGS {
+        bigint user_id PK
+        bigint movie_id PK
+        smallint rating
+    }
+
+    USERS ||--o{ GROUPS : "omistaa"
+    USERS ||--o{ GROUP_MEMBERS : "kuuluu"
+    GROUPS ||--o{ GROUP_MEMBERS : "sisältää"
+    USERS ||--o{ GROUP_JOIN_REQUESTS : "pyytää liittymistä"
+    GROUPS ||--o{ GROUP_JOIN_REQUESTS : "vastaanottaa"
+    USERS ||--o{ LISTS : "omistaa"
+    LISTS ||--o{ LIST_ITEMS : "sisältää"
+    MOVIES ||--o{ LIST_ITEMS : "esiintyy"
+    USERS ||--o{ RATINGS : "antaa"
+    MOVIES ||--o{ RATINGS : "saa"
+```
 
 
 ### 4.3 Moduulit ja vastuut
