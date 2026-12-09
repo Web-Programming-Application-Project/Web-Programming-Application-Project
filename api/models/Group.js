@@ -178,6 +178,43 @@ const removeMember = async ({ groupId, userId }) => {
   return { removed: result.rowCount > 0 }
 }
 
+const promoteMember = async ({ groupId, userId }) => {
+  const result = await pool.query(
+    `UPDATE group_members
+     SET role = 'admin'
+     WHERE group_id = $1 AND user_id = $2 AND role = 'member'
+     RETURNING group_id, user_id, role, joined_at`,
+    [groupId, userId]
+  )
+  return { promoted: result.rowCount > 0, membership: toMembership(result.rows[0]) }
+}
+
+const renameGroup = async ({ groupId, name }) => {
+  const result = await pool.query(
+    `WITH updated AS (
+       UPDATE groups
+       SET name = $2
+       WHERE id = $1
+       RETURNING id, name, owner_id, is_public, created_at
+     )
+     SELECT id, name, owner_id, is_public, created_at,
+            (SELECT COUNT(*)::int FROM group_members WHERE group_id = updated.id) AS member_count
+     FROM updated`,
+    [groupId, name]
+  )
+  return toGroup(result.rows[0])
+}
+
+const deleteGroup = async (groupId) => {
+  const result = await pool.query(
+    `DELETE FROM groups
+     WHERE id = $1
+     RETURNING id`,
+    [groupId]
+  )
+  return { deleted: result.rowCount > 0 }
+}
+
 const countAdmins = async (groupId) => {
   const result = await pool.query(
     `SELECT COUNT(*)::int AS count
@@ -199,5 +236,8 @@ export {
   findJoinRequests,
   updateJoinRequest,
   removeMember,
+  promoteMember,
+  renameGroup,
+  deleteGroup,
   countAdmins
 }
