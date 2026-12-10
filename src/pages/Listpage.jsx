@@ -88,8 +88,7 @@ function useLists() {
     try {
       const data = await api('/lists', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: trimmed })
+        body: { name: trimmed }
       })
       setLists((current) => [data.list, ...current])
       return true

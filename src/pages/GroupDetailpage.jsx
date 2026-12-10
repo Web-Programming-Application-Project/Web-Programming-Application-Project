@@ -601,7 +601,7 @@ function useMemberActions({ id, group, navigate, runAction, setActionError, setB
   const updateJoinRequest = (userId, status) => runAction(`request-${userId}`, () => (
     api(`/groups/${id}/join-requests/${userId}`, {
       method: 'PATCH',
-      body: JSON.stringify({ status })
+      body: { status }
     })
   ))
 
@@ -670,7 +670,7 @@ function useAdminActions({ id, group, navigate, runAction, setActionError, setBu
     const succeeded = await runAction('rename', () => (
       api(`/groups/${id}`, {
         method: 'PATCH',
-        body: JSON.stringify({ name })
+        body: { name }
       })
     ))
 

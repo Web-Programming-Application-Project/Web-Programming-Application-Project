@@ -27,7 +27,7 @@ export function useRatings() {
   async function rate(tmdbId, rating) {
     await api(`/ratings/${tmdbId}`, {
       method: 'PUT',
-      body: JSON.stringify({ rating }),
+      body: { rating },
     })
     setRatings((current) => ({ ...current, [tmdbId]: rating }))
   }

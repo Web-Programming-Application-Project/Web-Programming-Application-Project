@@ -56,8 +56,7 @@ export default function AddToListButton({ movie }) {
     try {
       await api(`/lists/${listId}/items`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tmdbId: movie.id })
+        body: { tmdbId: movie.id }
       })
 
       setStatuses((current) => ({ ...current, [listId]: 'added' }))

@@ -7,8 +7,7 @@ import './Loginpage.css'
 const send = (action, body) =>
   api(`/auth/password-reset/${action}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body,
   })
 
 // uusi salasana jos on token, muuten palautuslinkin pyyntö

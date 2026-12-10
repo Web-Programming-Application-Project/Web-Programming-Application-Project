@@ -161,7 +161,7 @@ function useGroups() {
     try {
       const data = await api('/groups', {
         method: 'POST',
-        body: JSON.stringify({ name: trimmed, isPublic })
+        body: { name: trimmed, isPublic }
       })
       setGroups((current) => [{ ...data.group, isMember: true }, ...current])
       return true
