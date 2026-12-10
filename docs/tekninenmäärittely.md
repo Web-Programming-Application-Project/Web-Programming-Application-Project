@@ -1,7 +1,7 @@
 # Tekninen määrittely: Elokuvaharrastajien yhteisöpalvelu
 
-**Versio:** 0.3 (luonnos)
-**Päivämäärä:** 25.11.2026
+**Versio:** 0.4 (luonnos)
+**Päivämäärä:** 10.12.2026
 **Laatija:** Projektiryhmä SG 8
 **Tila:** Luonnos. Perustuu vaatimusmäärittelyyn 0.1 (29.10.2026) ja projektin nykyiseen lähdekoodiin.
 
@@ -287,14 +287,18 @@ Tavoitemuoto:
 | GET | `/api/tests` | Kehityksen testidata | – | Kehitysoikopolku, poistetaan |
 | POST | `/api/auth/register` | Rekisteröityminen | – | Toteutettu |
 | POST | `/api/auth/login` | Kirjautuminen | – | Toteutettu |
+| POST | `/api/auth/logout` | Uloskirjautuminen | – | Toteutettu |
 | GET | `/api/auth/me` | Nykyinen käyttäjä | Kyllä | Toteutettu |
+| PATCH | `/api/auth/password` | Salasanan vaihto | Kyllä + CSRF | Toteutettu |
+| POST | `/api/auth/password-reset/request` | Salasanan palautuslinkin pyyntö | – | Toteutettu |
+| POST | `/api/auth/password-reset/confirm` | Salasanan vaihto palautuslinkillä | – | Toteutettu |
 
 
 ### 6.3 Suunniteltavat endpointit (TODO)
 
 | Moduuli | Suunnitellut endpointit | Vaatimukset | Tila |
 | --- | --- | --- | --- |
-| Auth | `POST /api/auth/logout`, `PATCH /api/auth/password`, `DELETE /api/auth/account`, salasanan palautus, 2FA | FR-14–FR-18 | Suunnittelematta |
+| Auth | `DELETE /api/auth/account`, 2FA | FR-16, FR-18 | Suunnittelematta |
 | Movies | `GET /api/movies`, `/trending`, `/:tmdbId`, `/:tmdbId/similar`, `/:tmdbId/showtimes` | FR-01–FR-12 | Suunnittelematta |
 | Reviews | `GET/POST /api/movies/:tmdbId/reviews`, `PATCH/DELETE /api/reviews/:id` | FR-33–FR-42 | Suunnittelematta |
 | Groups | `/api/groups`, jäsenyydet, liittymispyynnöt, ryhmän elokuvat, chat | FR-20–FR-32 | Suunnittelematta |
@@ -788,3 +792,4 @@ flowchart LR
 | 0.1 | 11.11.2026 | Alustava tekninen määrittely vaatimusmäärittelyn ja nykyisen toteutuksen pohjalta |
 | 0.2 | 18.11.2026 | Lisätty listat-ominaisuuden tietokanta (5.5) ja endpointit (6.4) |
 | 0.3 | 25.11.2026 | Listan tietojen haku ja elokuvan lisäys (6.4), listanäkymä (7.2) |
+| 0.4 | 10.12.2026 | Salasanan vaihto (6.2, FR-17); kirjattu toteutetut auth-endpointit |

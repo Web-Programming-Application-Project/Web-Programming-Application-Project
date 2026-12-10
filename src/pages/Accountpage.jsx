@@ -1,5 +1,88 @@
+import { useState } from 'react'
 import { useAuth } from '../components/authContext'
+import { api } from '../api.js'
+import FormField from '../components/FormField'
 import './Accountpage.css'
+
+function usePasswordChange() {
+  const [error, setError] = useState('')
+  const [message, setMessage] = useState('')
+  const [loading, setLoading] = useState(false)
+
+  async function changePassword(event) {
+    event.preventDefault()
+    setError('')
+    setMessage('')
+
+    const form = event.currentTarget
+    const currentPassword = form.currentPassword.value
+    const newPassword = form.newPassword.value
+    const confirmPassword = form.confirmPassword.value
+
+    if (newPassword !== confirmPassword) {
+      setError('Uudet salasanat eivät täsmää')
+      return
+    }
+
+    setLoading(true)
+    try {
+      await api('/auth/password', {
+        method: 'PATCH',
+        body: { currentPassword, newPassword }
+      })
+      form.reset()
+      setMessage('Salasana vaihdettu')
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return { error, message, loading, changePassword }
+}
+
+function PasswordForm() {
+  const { error, message, loading, changePassword } = usePasswordChange()
+
+  return (
+    <>
+      <h2 className="h5 mb-3">Vaihda salasana</h2>
+
+      <form onSubmit={changePassword}>
+        <FormField
+          label="Nykyinen salasana"
+          name="currentPassword"
+          type="password"
+          autoComplete="current-password"
+        />
+        <FormField
+          label="Uusi salasana"
+          name="newPassword"
+          type="password"
+          minLength={8}
+          maxLength={128}
+          autoComplete="new-password"
+        />
+        <FormField
+          label="Vahvista uusi salasana"
+          name="confirmPassword"
+          type="password"
+          minLength={8}
+          maxLength={128}
+          autoComplete="new-password"
+        />
+
+        <button className="btn btn-primary w-100" disabled={loading}>
+          {loading ? 'Vaihdetaan…' : 'Vaihda salasana'}
+        </button>
+      </form>
+
+      {message && <p className="alert alert-success mt-3 mb-0" role="status">{message}</p>}
+      {error && <p className="alert alert-danger mt-3 mb-0" role="alert">{error}</p>}
+    </>
+  )
+}
 
 export default function Accountpage() {
   const { user } = useAuth()
@@ -19,6 +102,10 @@ export default function Accountpage() {
             <dt className="col-4">Sähköposti</dt>
             <dd className="col-8 mb-0">{user.email}</dd>
           </dl>
+
+          <hr className="my-4" />
+
+          <PasswordForm />
         </div>
       </div>
     </div>

@@ -8,10 +8,17 @@ vi.mock('../../../api/models/User.js', () => ({
   findByEmail: vi.fn(),
   findByUsername: vi.fn(),
   findByIdentifier: vi.fn(),
-  findById: vi.fn()
+  findById: vi.fn(),
+  updatePassword: vi.fn()
 }))
 
-import { createUser, findByEmail, findByIdentifier, findById } from '../../../api/models/User.js'
+import {
+  createUser,
+  findByEmail,
+  findByIdentifier,
+  findById,
+  updatePassword
+} from '../../../api/models/User.js'
 
 import app from '../../../api/app.js'
 
@@ -35,6 +42,7 @@ beforeEach(async () => {
 })
 
 const post = (path, body) => agent.post(path).set('X-CSRF-Token', csrfToken).send(body)
+const patch = (path, body) => agent.patch(path).set('X-CSRF-Token', csrfToken).send(body)
 
 describe('POST /api/auth/register', () => {
   it('creates a user when the details are valid', async () => {
@@ -160,5 +168,62 @@ describe('POST /api/auth/logout', () => {
 
   it('succeeds even without an active session', async () => {
     await post('/api/auth/logout').expect(204)
+  })
+})
+
+describe('PATCH /api/auth/password', () => {
+  const login = async () => {
+    const user = {
+      id: 1,
+      username: 'testaaja',
+      email: 'testaaja@example.com',
+      passwordHash: await argon2.hash(PASSWORD)
+    }
+    findByIdentifier.mockResolvedValue(user)
+    await post('/api/auth/login', { identifier: 'testaaja', password: PASSWORD }).expect(200)
+    findById.mockResolvedValue(user)
+    return user
+  }
+
+  it('changes the password when the current password is correct', async () => {
+    await login()
+
+    await patch('/api/auth/password', {
+      currentPassword: PASSWORD,
+      newPassword: 'uusisalasana123'
+    }).expect(200)
+
+    expect(updatePassword).toHaveBeenCalledWith(1, expect.not.stringMatching('uusisalasana123'))
+  })
+
+  it('rejects a wrong current password', async () => {
+    await login()
+
+    await patch('/api/auth/password', {
+      currentPassword: 'vaarasalasana',
+      newPassword: 'uusisalasana123'
+    }).expect(400)
+
+    expect(updatePassword).not.toHaveBeenCalled()
+  })
+
+  it('rejects a too short new password', async () => {
+    await login()
+
+    await patch('/api/auth/password', {
+      currentPassword: PASSWORD,
+      newPassword: 'lyhyt'
+    }).expect(400)
+
+    expect(updatePassword).not.toHaveBeenCalled()
+  })
+
+  it('requires authentication', async () => {
+    await patch('/api/auth/password', {
+      currentPassword: PASSWORD,
+      newPassword: 'uusisalasana123'
+    }).expect(401)
+
+    expect(updatePassword).not.toHaveBeenCalled()
   })
 })
