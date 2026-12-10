@@ -16,8 +16,7 @@ export function AuthProvider({ children }) {
   async function login(identifier, password) {
     const data = await api('/auth/login', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ identifier, password }),
+      body: { identifier, password },
     })
 
     setUser(data.user)
@@ -26,8 +25,7 @@ export function AuthProvider({ children }) {
   async function register(username, email, password) {
     await api('/auth/register', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, email, password }),
+      body: { username, email, password },
     })
   }
 
