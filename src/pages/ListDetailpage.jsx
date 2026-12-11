@@ -5,6 +5,12 @@ import MovieCard from '../components/moviecard/Moviecard.jsx'
 import ShareListButton from '../components/list/ShareListButton.jsx'
 import { useRatings } from '../services/useRatings.js'
 
+const backLink = (list) => (
+  list?.groupId
+    ? { to: `/groups/${list.groupId}`, label: 'Takaisin ryhmään' }
+    : { to: '/lists', label: 'Omat listat' }
+)
+
 export default function ListDetailpage() {
   const { id } = useParams()
   const { ratings, rate } = useRatings()
@@ -34,6 +40,7 @@ export default function ListDetailpage() {
   }, [id])
 
   const { list, movies, loading, error } = result
+  const back = backLink(list)
 
   function handleRemoved(tmdbId) {
     setResult((current) => ({
@@ -53,9 +60,9 @@ export default function ListDetailpage() {
 
   return (
     <div className="container py-4">
-      <Link to="/lists" className="small text-decoration-none">
+      <Link to={back.to} className="small text-decoration-none">
         <i className="bi bi-arrow-left me-1" aria-hidden="true"></i>
-        Omat listat
+        {back.label}
       </Link>
 
       {loading ? (

@@ -8,30 +8,39 @@ vi.mock('../../../api/models/db.js', () => ({
   pool: { query }
 }))
 
-import { createList, findListsByOwner, findListItems, addListItem } from '../../../api/models/List.js'
+import {
+  createList,
+  findAccessibleLists,
+  findListsByGroup,
+  findAccessibleList,
+  findListItems,
+  addListItem
+} from '../../../api/models/List.js'
+
+const listRow = (overrides = {}) => ({
+  id: '1',
+  owner_id: '7',
+  name: 'Katsottavat',
+  share_token: null,
+  is_hidden: false,
+  created_at: '2026-11-17T10:00:00.000Z',
+  group_id: null,
+  ...overrides
+})
 
 describe('createList', () => {
   beforeEach(() => {
     query.mockReset()
   })
 
-  it('inserts a list and returns the mapped row', async () => {
-    query.mockResolvedValue({
-      rows: [{
-        id: '1',
-        owner_id: '7',
-        name: 'Katsottavat',
-        share_token: null,
-        is_hidden: false,
-        created_at: '2026-11-17T10:00:00.000Z'
-      }]
-    })
+  it('inserts a list without a group and returns the mapped row', async () => {
+    query.mockResolvedValue({ rows: [listRow()] })
 
-    const list = await createList({ ownerId: '7', name: 'Katsottavat' })
+    const list = await createList({ ownerId: '7', name: 'Katsottavat', groupId: null })
 
     expect(query).toHaveBeenCalledWith(
       expect.stringContaining('INSERT INTO lists'),
-      ['7', 'Katsottavat']
+      ['7', 'Katsottavat', null]
     )
     expect(list).toEqual({
       id: '1',
@@ -39,23 +48,109 @@ describe('createList', () => {
       name: 'Katsottavat',
       shareToken: null,
       isHidden: false,
-      createdAt: '2026-11-17T10:00:00.000Z'
+      createdAt: '2026-11-17T10:00:00.000Z',
+      groupId: null
     })
+  })
+
+  it('inserts a list bound to a group', async () => {
+    query.mockResolvedValue({ rows: [listRow({ group_id: '5' })] })
+
+    const list = await createList({ ownerId: '7', name: 'Ryhmän lista', groupId: 5 })
+
+    expect(query).toHaveBeenCalledWith(
+      expect.stringContaining('INSERT INTO lists'),
+      ['7', 'Ryhmän lista', 5]
+    )
+    expect(list.groupId).toBe('5')
   })
 })
 
-describe('findListsByOwner', () => {
+describe('findAccessibleLists', () => {
   beforeEach(() => {
     query.mockReset()
   })
 
-  it('returns the owner lists', async () => {
+  it('returns own lists and group lists with the group name', async () => {
+    query.mockResolvedValue({
+      rows: [
+        listRow(),
+        listRow({ id: '2', name: 'Ryhmän lista', group_id: '5', group_name: 'Lokakuvat' })
+      ]
+    })
+
+    const lists = await findAccessibleLists('7')
+
+    expect(lists).toEqual([
+      {
+        id: '1',
+        ownerId: '7',
+        name: 'Katsottavat',
+        shareToken: null,
+        isHidden: false,
+        createdAt: '2026-11-17T10:00:00.000Z',
+        groupId: null
+      },
+      {
+        id: '2',
+        ownerId: '7',
+        name: 'Ryhmän lista',
+        shareToken: null,
+        isHidden: false,
+        createdAt: '2026-11-17T10:00:00.000Z',
+        groupId: '5',
+        groupName: 'Lokakuvat'
+      }
+    ])
+    expect(query).toHaveBeenCalledWith(
+      expect.stringContaining('LEFT JOIN groups'),
+      ['7']
+    )
+    expect(query).toHaveBeenCalledWith(
+      expect.stringContaining('OR l.group_id IN'),
+      ['7']
+    )
+  })
+})
+
+describe('findListsByGroup', () => {
+  beforeEach(() => {
+    query.mockReset()
+  })
+
+  it('returns the lists of the group', async () => {
     query.mockResolvedValue({ rows: [] })
 
-    await expect(findListsByOwner('7')).resolves.toEqual([])
+    await expect(findListsByGroup('5')).resolves.toEqual([])
     expect(query).toHaveBeenCalledWith(
-      expect.stringContaining('WHERE owner_id = $1'),
-      ['7']
+      expect.stringContaining('WHERE group_id = $1'),
+      ['5']
+    )
+  })
+})
+
+describe('findAccessibleList', () => {
+  beforeEach(() => {
+    query.mockReset()
+  })
+
+  it('returns a list the user owns or is a member of', async () => {
+    query.mockResolvedValue({ rows: [listRow()] })
+
+    const list = await findAccessibleList('1', '7')
+
+    expect(list).toEqual({
+      id: '1',
+      ownerId: '7',
+      name: 'Katsottavat',
+      shareToken: null,
+      isHidden: false,
+      createdAt: '2026-11-17T10:00:00.000Z',
+      groupId: null
+    })
+    expect(query).toHaveBeenCalledWith(
+      expect.stringContaining('id = $1'),
+      ['1', '7']
     )
   })
 })

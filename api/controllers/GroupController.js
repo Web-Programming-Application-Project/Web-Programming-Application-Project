@@ -15,6 +15,7 @@ import {
   deleteGroup as deleteGroupModel,
   countAdmins
 } from '../models/Group.js'
+import { findListsByGroup } from '../models/List.js'
 
 const MAX_NAME_LENGTH = 100
 const JOIN_REQUEST_STATUSES = new Set(['approved', 'rejected'])
@@ -115,8 +116,9 @@ const getGroup = async (req, res, next) => {
 
     const members = await findGroupMembers(groupId)
     const joinRequests = membership.role === 'admin' ? await findJoinRequests(groupId) : []
+    const lists = await findListsByGroup(groupId)
 
-    res.status(200).json({ group, membership, members, joinRequests })
+    res.status(200).json({ group, membership, members, joinRequests, lists })
   } catch (error) {
     next(error)
   }

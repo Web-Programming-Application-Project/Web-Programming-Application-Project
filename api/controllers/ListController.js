@@ -1,6 +1,7 @@
 import crypto from 'node:crypto'
 import validator from 'validator'
-import { createList as createListModel, findListsByOwner, findListById, findListByShareToken, setShareToken, findListItems, addListItem as addListItemModel, removeListItem as removeListItemModel } from '../models/List.js'
+import { createList as createListModel, findAccessibleList, findAccessibleLists, findListByShareToken, setShareToken, findListItems, addListItem as addListItemModel, removeListItem as removeListItemModel } from '../models/List.js'
+import { findMembership } from '../models/Group.js'
 import { getMovieDetails } from '../services/tmdb.js'
 
 const MAX_NAME_LENGTH = 100
@@ -22,15 +23,33 @@ const parseId = (value) => {
   return Number.isSafeInteger(id) && id > 0 ? id : null
 }
 
-// Lista palautetaan vain omistajalle, jotta muiden listojen olemassaolo ei paljastu
-const findOwnedList = async (id, userId) => {
-  const list = await findListById(id)
-  return list && String(list.ownerId) === String(userId) ? list : null
+// groupId on valinnainen: puuttuu, kun listalle ei liitetty ryhmään
+const parseGroupId = (value) => {
+  if (value === undefined || value === null || value === '') return undefined
+  return parseId(value)
 }
+
+const readGroupId = (body) => (body ? body.groupId : undefined)
+
+const hasGroupAccess = async (groupId, userId) => (
+  groupId === undefined || Boolean(await findMembership(groupId, userId))
+)
+
+const resolveGroup = async (body, userId) => {
+  const groupId = parseGroupId(readGroupId(body))
+  if (groupId === null) return { status: 400, message: 'Virheellinen ryhmä' }
+  if (!await hasGroupAccess(groupId, userId)) return { status: 404, message: 'Ryhmää ei löydy' }
+  return { groupId }
+}
+
+const parseItemIds = (req) => ({
+  listId: parseId(req.params.id),
+  tmdbId: parseId(req.body?.tmdbId)
+})
 
 const getLists = async (req, res, next) => {
   try {
-    const lists = await findListsByOwner(req.user.id)
+    const lists = await findAccessibleLists(req.user.id)
     res.status(200).json({ lists })
   } catch (error) {
     next(error)
@@ -43,7 +62,10 @@ const createList = async (req, res, next) => {
     if (!name)
       return res.status(400).json({ error: `Anna listalle nimi (1–${MAX_NAME_LENGTH} merkkiä)` })
 
-    const list = await createListModel({ ownerId: req.user.id, name })
+    const group = await resolveGroup(req.body, req.user.id)
+    if (group.status) return res.status(group.status).json({ error: group.message })
+
+    const list = await createListModel({ ownerId: req.user.id, name, groupId: group.groupId ?? null })
     res.status(201).json({ list })
   } catch (error) {
     next(error)
@@ -55,7 +77,7 @@ const getList = async (req, res, next) => {
     const listId = parseId(req.params.id)
     if (!listId) return res.status(400).json({error: 'Virheellinen lista'})
 
-    const list = await findOwnedList(listId, req.user.id)
+    const list = await findAccessibleList(listId, req.user.id)
     if (!list) return res.status(404).json({ error: 'Listaa ei löydy' })
 
     const items = await findListItems(list.id)
@@ -69,13 +91,12 @@ const getList = async (req, res, next) => {
 
 const addListItem = async (req, res, next) => {
   try {
-    const listId = parseId(req.params.id)
-    const tmdbId = parseId(req.body?.tmdbId)
+    const { listId, tmdbId } = parseItemIds(req)
 
     if (!listId) return res.status(400).json({ error: 'Virheellinen lista' })
     if (!tmdbId) return res.status(400).json({ error: 'Anna kelvollinen elokuvan tunniste' })
 
-    const list = await findOwnedList(listId, req.user.id)
+    const list = await findAccessibleList(listId, req.user.id)
     if (!list) return res.status(404).json({ error: 'Listaa ei löydy' })
 
     const { added } = await addListItemModel({ listId: list.id, tmdbId })
@@ -89,13 +110,12 @@ const addListItem = async (req, res, next) => {
 
 const removeListItem = async (req, res, next) => {
   try {
-    const listId = parseId(req.params.id)
-    const tmdbId = parseId(req.params.tmdbId)
+    const { listId, tmdbId } = parseItemIds(req)
 
     if (!listId) return res.status(400).json({ error: 'Virheellinen lista' })
     if (!tmdbId) return res.status(400).json({ error: 'Anna kelvollinen elokuvan tunniste' })
 
-    const list = await findOwnedList(listId, req.user.id)
+    const list = await findAccessibleList(listId, req.user.id)
     if (!list) return res.status(404).json({ error: 'Listaa ei löydy' })
 
     const { removed } = await removeListItemModel({ listId: list.id, tmdbId })
@@ -112,7 +132,7 @@ const shareList = async (req, res, next) => {
     const listId = parseId(req.params.id)
     if (!listId) return res.status(400).json({ error: 'Virheellinen lista' })
 
-    const list = await findOwnedList(listId, req.user.id)
+    const list = await findAccessibleList(listId, req.user.id)
     if (!list) return res.status(404).json({ error: 'Listaa ei löydy' })
 
     if (list.shareToken) return res.status(200).json({ shareToken: list.shareToken })
@@ -130,7 +150,7 @@ const unshareList = async (req, res, next) => {
     const listId = parseId(req.params.id)
     if (!listId) return res.status(400).json({ error: 'Virheellinen lista' })
 
-    const list = await findOwnedList(listId, req.user.id)
+    const list = await findAccessibleList(listId, req.user.id)
     if (!list) return res.status(404).json({ error: 'Listaa ei löydy' })
 
     await setShareToken(list.id, null)
