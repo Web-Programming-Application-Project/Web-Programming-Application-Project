@@ -121,7 +121,9 @@ describe('createList', () => {
     expect(res.status).toHaveBeenCalledWith(400)
     expect(createList).not.toHaveBeenCalled()
   })
+})
 
+describe('createList group access', () => {
   it('rejects an invalid groupId', async () => {
     const { res } = await run(createListController, {
       body: { name: 'Katsottavat', groupId: 'abc' },
@@ -249,7 +251,9 @@ describe('addListItem', () => {
     expect(res.status).toHaveBeenCalledWith(400)
     expect(findAccessibleList).not.toHaveBeenCalled()
   })
+})
 
+describe('addListItem access', () => {
   it('returns 404 when the list is not accessible', async () => {
     findAccessibleList.mockResolvedValue(null)
 

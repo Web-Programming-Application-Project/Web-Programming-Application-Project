@@ -169,7 +169,9 @@ describe('getGroup', () => {
     expect(findGroupMembers).not.toHaveBeenCalled()
     expect(findListsByGroup).not.toHaveBeenCalled()
   })
+})
 
+describe('getGroup access', () => {
   it('hides a private group from an anonymous user', async () => {
     findGroupById.mockResolvedValue({ ...group, isPublic: false })
 

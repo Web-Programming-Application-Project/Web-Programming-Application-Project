@@ -26,13 +26,15 @@ const resetResult = (current, id) => (
     : { ...emptyResult }
 )
 
+const withDefault = (value, fallback) => (value === undefined ? fallback : value)
+
 const toResult = (data) => ({
   group: data.group,
-  membership: data.membership ?? null,
-  members: data.members ?? [],
-  joinRequests: data.joinRequests ?? [],
-  joinRequest: data.joinRequest ?? null,
-  lists: data.lists ?? [],
+  membership: withDefault(data.membership, null),
+  members: withDefault(data.members, []),
+  joinRequests: withDefault(data.joinRequests, []),
+  joinRequest: withDefault(data.joinRequest, null),
+  lists: withDefault(data.lists, []),
   loading: false,
   error: ''
 })
@@ -94,9 +96,51 @@ function JoinRequestsCard({ requests, busy, onUpdate }) {
   )
 }
 
-function GroupListsCard({ lists, listName, busy, onListNameChange, onCreateList, onClose }) {
+function GroupListForm({ listName, busy, onListNameChange, onCreateList }) {
   const creating = busy === 'create-list'
 
+  return (
+    <form className="group-admin-form group-lists__form" onSubmit={onCreateList}>
+      <label className="visually-hidden" htmlFor="group-list-name">Listan nimi</label>
+      <input
+        id="group-list-name"
+        className="group-admin-form__input"
+        type="text"
+        value={listName}
+        onChange={(event) => onListNameChange(event.target.value)}
+        maxLength={MAX_NAME_LENGTH}
+        placeholder="Esim. Katsottavat"
+        required
+      />
+      <button type="submit" className="group-button group-button--primary" disabled={creating}>
+        {creating ? 'Luodaan…' : 'Luo lista'}
+      </button>
+    </form>
+  )
+}
+
+function GroupListRow({ list }) {
+  return (
+    <li className="group-list__item">
+      <div className="group-list__main">
+        <i className="bi bi-list-ul group-list__icon" aria-hidden="true"></i>
+        <Link to={`/lists/${list.id}`} className="group-list__link">{list.name}</Link>
+        <div className="group-list__meta">
+          Luotu {formatDate(list.createdAt)}
+        </div>
+      </div>
+
+      <Link
+        to={`/lists/${list.id}`}
+        className="group-button group-button--small group-button--outline-primary"
+      >
+        Avaa
+      </Link>
+    </li>
+  )
+}
+
+function GroupListsCard({ lists, listName, busy, onListNameChange, onCreateList, onClose }) {
   return (
     <div className="group-panel" id="group-lists-panel">
       <div className="group-panel__body">
@@ -111,22 +155,12 @@ function GroupListsCard({ lists, listName, busy, onListNameChange, onCreateList,
           </button>
         </div>
 
-        <form className="group-admin-form group-lists__form" onSubmit={onCreateList}>
-          <label className="visually-hidden" htmlFor="group-list-name">Listan nimi</label>
-          <input
-            id="group-list-name"
-            className="group-admin-form__input"
-            type="text"
-            value={listName}
-            onChange={(event) => onListNameChange(event.target.value)}
-            maxLength={MAX_NAME_LENGTH}
-            placeholder="Esim. Katsottavat"
-            required
-          />
-          <button type="submit" className="group-button group-button--primary" disabled={creating}>
-            {creating ? 'Luodaan…' : 'Luo lista'}
-          </button>
-        </form>
+        <GroupListForm
+          listName={listName}
+          busy={busy}
+          onListNameChange={onListNameChange}
+          onCreateList={onCreateList}
+        />
 
         {lists.length === 0 ? (
           <p className="group-panel__empty">
@@ -135,22 +169,7 @@ function GroupListsCard({ lists, listName, busy, onListNameChange, onCreateList,
         ) : (
           <ul className="group-list">
             {lists.map((list) => (
-              <li key={list.id} className="group-list__item">
-                <div className="group-list__main">
-                  <i className="bi bi-list-ul group-list__icon" aria-hidden="true"></i>
-                  <Link to={`/lists/${list.id}`} className="group-list__link">{list.name}</Link>
-                  <div className="group-list__meta">
-                    Luotu {formatDate(list.createdAt)}
-                  </div>
-                </div>
-
-                <Link
-                  to={`/lists/${list.id}`}
-                  className="group-button group-button--small group-button--outline-primary"
-                >
-                  Avaa
-                </Link>
-              </li>
+              <GroupListRow key={list.id} list={list} />
             ))}
           </ul>
         )}
@@ -434,6 +453,57 @@ function LeaveGroupButton({ busy, cannotLeave, onLeave }) {
 }
 
 
+function GroupHeaderActions({
+  isAdmin,
+  cannotLeave,
+  busy,
+  onLeave,
+  adminPanelOpen,
+  onToggleAdmin,
+  listsPanelOpen,
+  onToggleLists
+}) {
+  return (
+    <div className="group-header__actions">
+      <div className="group-header__buttons">
+        <button
+          type="button"
+          className="group-button group-button--outline-primary"
+          onClick={onToggleLists}
+          aria-expanded={listsPanelOpen}
+          aria-controls="group-lists-panel"
+        >
+          Ryhmän listat
+        </button>
+
+        {isAdmin && (
+          <button
+            type="button"
+            className="group-button group-button--outline-primary"
+            onClick={onToggleAdmin}
+            aria-expanded={adminPanelOpen}
+            aria-controls="group-admin-panel"
+          >
+            Ryhmän hallinta
+          </button>
+        )}
+
+        <LeaveGroupButton
+          busy={busy}
+          cannotLeave={cannotLeave}
+          onLeave={onLeave}
+        />
+      </div>
+
+      {cannotLeave && (
+        <div className="group-header__leave-hint">
+          Ainoana ylläpitäjänä et voi poistua ryhmästä.
+        </div>
+      )}
+    </div>
+  )
+}
+
 function GroupHeader({
   group,
   membership,
@@ -458,43 +528,16 @@ function GroupHeader({
       </div>
 
       {membership && (
-        <div className="group-header__actions">
-          <div className="group-header__buttons">
-            <button
-              type="button"
-              className="group-button group-button--outline-primary"
-              onClick={onToggleLists}
-              aria-expanded={listsPanelOpen}
-              aria-controls="group-lists-panel"
-            >
-              Ryhmän listat
-            </button>
-
-            {isAdmin && (
-              <button
-                type="button"
-                className="group-button group-button--outline-primary"
-                onClick={onToggleAdmin}
-                aria-expanded={adminPanelOpen}
-                aria-controls="group-admin-panel"
-              >
-                Ryhmän hallinta
-              </button>
-            )}
-
-            <LeaveGroupButton
-              busy={busy}
-              cannotLeave={cannotLeave}
-              onLeave={onLeave}
-            />
-          </div>
-
-          {cannotLeave && (
-            <div className="group-header__leave-hint">
-              Ainoana ylläpitäjänä et voi poistua ryhmästä.
-            </div>
-          )}
-        </div>
+        <GroupHeaderActions
+          isAdmin={isAdmin}
+          cannotLeave={cannotLeave}
+          busy={busy}
+          onLeave={onLeave}
+          adminPanelOpen={adminPanelOpen}
+          onToggleAdmin={onToggleAdmin}
+          listsPanelOpen={listsPanelOpen}
+          onToggleLists={onToggleLists}
+        />
       )}
     </div>
   )
@@ -687,12 +730,8 @@ function useGroupActionState(refresh) {
   return { actionError, busy, setActionError, setBusy, runAction }
 }
 
-function useMemberActions({ id, group, navigate, runAction, setActionError, setBusy }) {
+function useGroupListActions({ id, runAction, setActionError }) {
   const [listName, setListName] = useState('')
-
-  const joinGroup = () => runAction('join', () => (
-    api(`/groups/${id}/join-requests`, { method: 'POST' })
-  ))
 
   async function createGroupList(event) {
     event.preventDefault()
@@ -711,6 +750,14 @@ function useMemberActions({ id, group, navigate, runAction, setActionError, setB
 
     if (succeeded) setListName('')
   }
+
+  return { listName, setListName, createGroupList }
+}
+
+function useMemberActions({ id, group, navigate, runAction, setActionError, setBusy }) {
+  const joinGroup = () => runAction('join', () => (
+    api(`/groups/${id}/join-requests`, { method: 'POST' })
+  ))
 
   const updateJoinRequest = (userId, status) => runAction(`request-${userId}`, () => (
     api(`/groups/${id}/join-requests/${userId}`, {
@@ -753,9 +800,6 @@ function useMemberActions({ id, group, navigate, runAction, setActionError, setB
 
   return {
     joinGroup,
-    createGroupList,
-    listName,
-    setListName,
     updateJoinRequest,
     removeMember,
     promoteMember,
@@ -859,11 +903,13 @@ function useGroupActions({ id, group, navigate, refresh }) {
   })
   const adminPanel = useAdminPanel()
   const listsPanel = useListsPanel()
+  const listActions = useGroupListActions({ id, runAction, setActionError })
 
   return {
     actionError,
     busy,
     ...memberActions,
+    ...listActions,
     ...adminActions,
     ...adminPanel,
     ...listsPanel

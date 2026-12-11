@@ -26,11 +26,26 @@ const parseId = (value) => {
 // groupId on valinnainen: puuttuu, kun listalle ei liitetty ryhmään
 const parseGroupId = (value) => {
   if (value === undefined || value === null || value === '') return undefined
-  if (typeof value !== 'string' && typeof value !== 'number') return null
-
-  const id = Number(value)
-  return Number.isSafeInteger(id) && id > 0 ? id : null
+  return parseId(value)
 }
+
+const readGroupId = (body) => (body ? body.groupId : undefined)
+
+const hasGroupAccess = async (groupId, userId) => (
+  groupId === undefined || Boolean(await findMembership(groupId, userId))
+)
+
+const resolveGroup = async (body, userId) => {
+  const groupId = parseGroupId(readGroupId(body))
+  if (groupId === null) return { status: 400, message: 'Virheellinen ryhmä' }
+  if (!await hasGroupAccess(groupId, userId)) return { status: 404, message: 'Ryhmää ei löydy' }
+  return { groupId }
+}
+
+const parseItemIds = (req) => ({
+  listId: parseId(req.params.id),
+  tmdbId: parseId(req.body?.tmdbId)
+})
 
 const getLists = async (req, res, next) => {
   try {
@@ -47,16 +62,10 @@ const createList = async (req, res, next) => {
     if (!name)
       return res.status(400).json({ error: `Anna listalle nimi (1–${MAX_NAME_LENGTH} merkkiä)` })
 
-    const groupId = parseGroupId(req.body?.groupId)
-    if (groupId === null)
-      return res.status(400).json({ error: 'Virheellinen ryhmä' })
+    const group = await resolveGroup(req.body, req.user.id)
+    if (group.status) return res.status(group.status).json({ error: group.message })
 
-    if (groupId !== undefined) {
-      const membership = await findMembership(groupId, req.user.id)
-      if (!membership) return res.status(404).json({ error: 'Ryhmää ei löydy' })
-    }
-
-    const list = await createListModel({ ownerId: req.user.id, name, groupId: groupId ?? null })
+    const list = await createListModel({ ownerId: req.user.id, name, groupId: group.groupId ?? null })
     res.status(201).json({ list })
   } catch (error) {
     next(error)
@@ -82,8 +91,7 @@ const getList = async (req, res, next) => {
 
 const addListItem = async (req, res, next) => {
   try {
-    const listId = parseId(req.params.id)
-    const tmdbId = parseId(req.body?.tmdbId)
+    const { listId, tmdbId } = parseItemIds(req)
 
     if (!listId) return res.status(400).json({ error: 'Virheellinen lista' })
     if (!tmdbId) return res.status(400).json({ error: 'Anna kelvollinen elokuvan tunniste' })
@@ -102,8 +110,7 @@ const addListItem = async (req, res, next) => {
 
 const removeListItem = async (req, res, next) => {
   try {
-    const listId = parseId(req.params.id)
-    const tmdbId = parseId(req.params.tmdbId)
+    const { listId, tmdbId } = parseItemIds(req)
 
     if (!listId) return res.status(400).json({ error: 'Virheellinen lista' })
     if (!tmdbId) return res.status(400).json({ error: 'Anna kelvollinen elokuvan tunniste' })
