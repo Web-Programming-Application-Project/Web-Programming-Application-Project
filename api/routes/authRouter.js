@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import rateLimit from 'express-rate-limit'
 import {
-  register, login, me, logout, requestPasswordReset, confirmPasswordReset
+  register, login, me, logout, changePassword, requestPasswordReset, confirmPasswordReset
 } from '../controllers/AuthController.js'
 import { requireAuth } from '../middleware/auth.js'
 
@@ -21,6 +21,7 @@ router.post('/register', register)
 router.post('/login', login)
 router.get('/me', requireAuth, me)
 router.post('/logout', logout)
+router.patch('/password', requireAuth, changePassword)
 router.post('/password-reset/request', resetLimiter, requestPasswordReset)
 router.post('/password-reset/confirm', resetLimiter, confirmPasswordReset)
 

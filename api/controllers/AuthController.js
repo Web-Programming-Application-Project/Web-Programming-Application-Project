@@ -182,6 +182,32 @@ const confirmPasswordReset = async (req, res, next) => {
   }
 }
 
+const parsePasswordChange = ({ currentPassword, newPassword } = {}) => {
+  if (typeof currentPassword !== 'string') return null
+  if (!isValidPassword(newPassword) || currentPassword.length === 0) return null
+
+  return { currentPassword, newPassword }
+}
+
+const changePassword = async (req, res, next) => {
+  try {
+    const data = parsePasswordChange(req.body)
+    if (!data)
+      return res.status(400).json({ error: 'Anna nykyinen salasana ja uusi salasana (8–128 merkkiä)' })
+
+    const user = await findById(req.user.id)
+    if (!user) return res.status(401).json({ error: 'Istunto ei ole voimassa' })
+
+    const matches = await argon2.verify(user.passwordHash, data.currentPassword)
+    if (!matches) return res.status(400).json({ error: 'Nykyinen salasana on väärä' })
+
+    await updatePassword(user.id, await argon2.hash(data.newPassword))
+    res.json({ message: 'Salasana vaihdettu' })
+  } catch (error) {
+    next(error)
+  }
+}
+
 const me = (req, res) => res.json({ user: req.user })
 
 const logout = (req, res) => {
@@ -189,4 +215,12 @@ const logout = (req, res) => {
   res.status(204).end()
 }
 
-export { register, login, me, logout, requestPasswordReset, confirmPasswordReset }
+export {
+  register,
+  login,
+  me,
+  logout,
+  changePassword,
+  requestPasswordReset,
+  confirmPasswordReset
+}
