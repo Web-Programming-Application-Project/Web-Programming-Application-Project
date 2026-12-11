@@ -66,7 +66,8 @@ CREATE TABLE lists (
     name TEXT NOT NULL,
     share_token TEXT UNIQUE,
     is_hidden BOOLEAN NOT NULL DEFAULT FALSE,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    group_id BIGINT REFERENCES groups(id) ON DELETE CASCADE
 );
 
 CREATE TABLE list_items (

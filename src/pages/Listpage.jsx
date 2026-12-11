@@ -38,7 +38,7 @@ function ListCard({ list }) {
       >
         <div className="card-body">
           <div className="d-flex justify-content-between align-items-start">
-            <h2 className="h5 card-title">{list.name}</h2>
+            <h2 className="h5 card-title mb-0">{list.name}</h2>
             <i className="bi bi-chevron-right text-muted" aria-hidden="true"></i>
           </div>
           <p className="card-text text-muted mb-0">
@@ -105,6 +105,7 @@ function useLists() {
 export default function Listpage() {
   const { lists, error, loading, creating, createList } = useLists()
   const [name, setName] = useState('')
+  const ownLists = lists.filter((list) => !list.groupId)
 
   async function submit(e) {
     e.preventDefault()
@@ -126,11 +127,11 @@ export default function Listpage() {
 
       {loading ? (
         <p className="text-muted">Ladataan listoja…</p>
-      ) : lists.length === 0 ? (
+      ) : ownLists.length === 0 ? (
         <p className="text-muted">Sinulla ei ole vielä listoja. Luo ensimmäinen lista yllä.</p>
       ) : (
         <div className="row g-3">
-          {lists.map((list) => (
+          {ownLists.map((list) => (
             <ListCard key={list.id} list={list} />
           ))}
         </div>

@@ -1,6 +1,6 @@
 import { pool } from './db.js'
 
-const COLUMNS = 'id, owner_id, name, share_token, is_hidden, created_at'
+const COLUMNS = 'id, owner_id, name, share_token, is_hidden, created_at, group_id'
 
 const toList = (row) =>
   row
@@ -10,29 +10,66 @@ const toList = (row) =>
       name: row.name,
       shareToken: row.share_token,
       isHidden: row.is_hidden,
-      createdAt: row.created_at
+      createdAt: row.created_at,
+      groupId: row.group_id
     }
     : null
 
-const createList = async ({ ownerId, name }) => {
+const createList = async ({ ownerId, name, groupId }) => {
   const result = await pool.query(
-    `INSERT INTO lists (owner_id, name)
-     VALUES ($1, $2)
+    `INSERT INTO lists (owner_id, name, group_id)
+     VALUES ($1, $2, $3)
      RETURNING ${COLUMNS}`,
-    [ownerId, name]
+    [ownerId, name, groupId ?? null]
   )
   return toList(result.rows[0])
 }
 
-const findListsByOwner = async (ownerId) => {
+// Ryhmän nimi palautetaan listan mukana, jotta käyttöliittymä voi ryhmitellä ryhmälistat
+const toAccessibleList = (row) => {
+  const list = toList(row)
+  if (!list) return null
+  return row.group_name ? { ...list, groupName: row.group_name } : list
+}
+
+// Lista palautetaan myös ryhmän listana: kyseisen ryhmän jäsenet voivat katsoa ja muokata listaa
+const findAccessibleLists = async (userId) => {
+  const result = await pool.query(
+    `SELECT l.id, l.owner_id, l.name, l.share_token, l.is_hidden, l.created_at, l.group_id,
+            g.name AS group_name
+     FROM lists l
+     LEFT JOIN groups g ON g.id = l.group_id
+     WHERE l.owner_id = $1
+        OR l.group_id IN (SELECT group_id FROM group_members WHERE user_id = $1)
+     ORDER BY l.created_at DESC, l.id DESC`,
+    [userId]
+  )
+  return result.rows.map(toAccessibleList)
+}
+
+// Ryhmän listat: ryhmän jäsenet voivat nähdä ja muokata listoja, joita ryhmälle on luotu
+const findListsByGroup = async (groupId) => {
   const result = await pool.query(
     `SELECT ${COLUMNS}
      FROM lists
-     WHERE owner_id = $1
+     WHERE group_id = $1
      ORDER BY created_at DESC, id DESC`,
-    [ownerId]
+    [groupId]
   )
   return result.rows.map(toList)
+}
+
+// Yksittäinen lista, jonka saatavuus tarkistetaan käyttäjän omistajuudesta
+// tai ryhmän jäsenyydestä (lista kuuluu kyseiseen ryhmään)
+const findAccessibleList = async (id, userId) => {
+  const result = await pool.query(
+    `SELECT ${COLUMNS}
+     FROM lists
+     WHERE id = $1
+       AND (owner_id = $2 OR group_id IN (SELECT group_id FROM group_members WHERE user_id = $2))`,
+    [id, userId]
+  )
+  return toList(result.rows[0])
 }
 
 const findListById = async (id) => {
@@ -110,11 +147,11 @@ const removeListItem = async ({ listId, tmdbId }) => {
   return { removed: result.rowCount > 0 }
 }
 
-// siistin tänki
-
 export {
   createList,
-  findListsByOwner,
+  findAccessibleLists,
+  findListsByGroup,
+  findAccessibleList,
   findListById,
   findListByShareToken,
   setShareToken,

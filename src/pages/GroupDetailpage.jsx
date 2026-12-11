@@ -15,6 +15,7 @@ const emptyResult = {
   members: [],
   joinRequests: [],
   joinRequest: null,
+  lists: [],
   loading: true,
   error: ''
 }
@@ -31,6 +32,7 @@ const toResult = (data) => ({
   members: data.members ?? [],
   joinRequests: data.joinRequests ?? [],
   joinRequest: data.joinRequest ?? null,
+  lists: data.lists ?? [],
   loading: false,
   error: ''
 })
@@ -85,6 +87,71 @@ function JoinRequestsCard({ requests, busy, onUpdate }) {
                 </li>
               )
             })}
+          </ul>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function GroupListsCard({ lists, listName, busy, onListNameChange, onCreateList, onClose }) {
+  const creating = busy === 'create-list'
+
+  return (
+    <div className="group-panel" id="group-lists-panel">
+      <div className="group-panel__body">
+        <div className="group-panel__header">
+          <h2 className="group-panel__title">Ryhmän listat</h2>
+          <button
+            type="button"
+            className="group-button group-button--small group-button--outline-secondary"
+            onClick={onClose}
+          >
+            Sulje
+          </button>
+        </div>
+
+        <form className="group-admin-form group-lists__form" onSubmit={onCreateList}>
+          <label className="visually-hidden" htmlFor="group-list-name">Listan nimi</label>
+          <input
+            id="group-list-name"
+            className="group-admin-form__input"
+            type="text"
+            value={listName}
+            onChange={(event) => onListNameChange(event.target.value)}
+            maxLength={MAX_NAME_LENGTH}
+            placeholder="Esim. Katsottavat"
+            required
+          />
+          <button type="submit" className="group-button group-button--primary" disabled={creating}>
+            {creating ? 'Luodaan…' : 'Luo lista'}
+          </button>
+        </form>
+
+        {lists.length === 0 ? (
+          <p className="group-panel__empty">
+            Ryhmällä ei ole vielä listoja. Luo ensimmäinen lista yllä.
+          </p>
+        ) : (
+          <ul className="group-list">
+            {lists.map((list) => (
+              <li key={list.id} className="group-list__item">
+                <div className="group-list__main">
+                  <i className="bi bi-list-ul group-list__icon" aria-hidden="true"></i>
+                  <Link to={`/lists/${list.id}`} className="group-list__link">{list.name}</Link>
+                  <div className="group-list__meta">
+                    Luotu {formatDate(list.createdAt)}
+                  </div>
+                </div>
+
+                <Link
+                  to={`/lists/${list.id}`}
+                  className="group-button group-button--small group-button--outline-primary"
+                >
+                  Avaa
+                </Link>
+              </li>
+            ))}
           </ul>
         )}
       </div>
@@ -375,7 +442,9 @@ function GroupHeader({
   busy,
   onLeave,
   adminPanelOpen,
-  onToggleAdmin
+  onToggleAdmin,
+  listsPanelOpen,
+  onToggleLists
 }) {
   return (
     <div className="group-header">
@@ -391,6 +460,16 @@ function GroupHeader({
       {membership && (
         <div className="group-header__actions">
           <div className="group-header__buttons">
+            <button
+              type="button"
+              className="group-button group-button--outline-primary"
+              onClick={onToggleLists}
+              aria-expanded={listsPanelOpen}
+              aria-controls="group-lists-panel"
+            >
+              Ryhmän listat
+            </button>
+
             {isAdmin && (
               <button
                 type="button"
@@ -422,7 +501,7 @@ function GroupHeader({
 }
 
 
-function MemberView({ membership, members, joinRequests, isAdmin, actions }) {
+function MemberView({ membership, members, joinRequests, lists, isAdmin, actions }) {
   return (
     <>
       {isAdmin && actions.adminPanelOpen && (
@@ -444,6 +523,17 @@ function MemberView({ membership, members, joinRequests, isAdmin, actions }) {
           requests={joinRequests}
           busy={actions.busy}
           onUpdate={actions.updateJoinRequest}
+        />
+      )}
+
+      {actions.listsPanelOpen && (
+        <GroupListsCard
+          lists={lists}
+          listName={actions.listName}
+          busy={actions.busy}
+          onListNameChange={actions.setListName}
+          onCreateList={actions.createGroupList}
+          onClose={actions.closeListsPanel}
         />
       )}
 
@@ -470,7 +560,7 @@ function GroupErrors({ error, actionError }) {
   )
 }
 
-function GroupContent({ group, membership, members, joinRequests, joinRequest, error, actions }) {
+function GroupContent({ group, membership, members, joinRequests, joinRequest, lists, error, actions }) {
   const isAdmin = isGroupAdmin(membership)
   const cannotLeave = cannotLeaveGroup(isAdmin, members)
 
@@ -485,6 +575,8 @@ function GroupContent({ group, membership, members, joinRequests, joinRequest, e
         onLeave={actions.leaveGroup}
         adminPanelOpen={actions.adminPanelOpen}
         onToggleAdmin={actions.toggleAdminPanel}
+        listsPanelOpen={actions.listsPanelOpen}
+        onToggleLists={actions.toggleListsPanel}
       />
 
       <GroupErrors error={error} actionError={actions.actionError} />
@@ -494,6 +586,7 @@ function GroupContent({ group, membership, members, joinRequests, joinRequest, e
           membership={membership}
           members={members}
           joinRequests={joinRequests}
+          lists={lists}
           isAdmin={isAdmin}
           actions={actions}
         />
@@ -510,7 +603,7 @@ function GroupContent({ group, membership, members, joinRequests, joinRequest, e
 }
 
 
-function GroupPage({ group, membership, members, joinRequests, joinRequest, loading, error, actions }) {
+function GroupPage({ group, membership, members, joinRequests, joinRequest, lists, loading, error, actions }) {
   if (loading) {
     return (
       <div className="group-detail__loading">
@@ -535,6 +628,7 @@ function GroupPage({ group, membership, members, joinRequests, joinRequest, load
       members={members}
       joinRequests={joinRequests}
       joinRequest={joinRequest}
+      lists={lists}
       error={error}
       actions={actions}
     />
@@ -594,9 +688,29 @@ function useGroupActionState(refresh) {
 }
 
 function useMemberActions({ id, group, navigate, runAction, setActionError, setBusy }) {
+  const [listName, setListName] = useState('')
+
   const joinGroup = () => runAction('join', () => (
     api(`/groups/${id}/join-requests`, { method: 'POST' })
   ))
+
+  async function createGroupList(event) {
+    event.preventDefault()
+    const name = listName.trim()
+    if (!name) {
+      setActionError('Anna listalle nimi')
+      return
+    }
+
+    const succeeded = await runAction('create-list', () => (
+      api('/lists', {
+        method: 'POST',
+        body: { name, groupId: id }
+      })
+    ))
+
+    if (succeeded) setListName('')
+  }
 
   const updateJoinRequest = (userId, status) => runAction(`request-${userId}`, () => (
     api(`/groups/${id}/join-requests/${userId}`, {
@@ -639,6 +753,9 @@ function useMemberActions({ id, group, navigate, runAction, setActionError, setB
 
   return {
     joinGroup,
+    createGroupList,
+    listName,
+    setListName,
     updateJoinRequest,
     removeMember,
     promoteMember,
@@ -713,6 +830,15 @@ function useAdminPanel() {
   return { adminPanelOpen, toggleAdminPanel, closeAdminPanel }
 }
 
+function useListsPanel() {
+  const [listsPanelOpen, setListsPanelOpen] = useState(false)
+
+  const toggleListsPanel = () => setListsPanelOpen((open) => !open)
+  const closeListsPanel = () => setListsPanelOpen(false)
+
+  return { listsPanelOpen, toggleListsPanel, closeListsPanel }
+}
+
 function useGroupActions({ id, group, navigate, refresh }) {
   const { actionError, busy, setActionError, setBusy, runAction } = useGroupActionState(refresh)
   const memberActions = useMemberActions({
@@ -732,13 +858,15 @@ function useGroupActions({ id, group, navigate, refresh }) {
     setBusy
   })
   const adminPanel = useAdminPanel()
+  const listsPanel = useListsPanel()
 
   return {
     actionError,
     busy,
     ...memberActions,
     ...adminActions,
-    ...adminPanel
+    ...adminPanel,
+    ...listsPanel
   }
 }
 
@@ -751,6 +879,7 @@ export default function GroupDetailpage() {
     members,
     joinRequests,
     joinRequest,
+    lists,
     loading,
     error,
     refresh
@@ -770,6 +899,7 @@ export default function GroupDetailpage() {
         members={members}
         joinRequests={joinRequests}
         joinRequest={joinRequest}
+        lists={lists}
         loading={loading}
         error={error}
         actions={actions}

@@ -14,6 +14,10 @@ vi.mock('../../../api/models/Group.js', () => ({
   countAdmins: vi.fn()
 }))
 
+vi.mock('../../../api/models/List.js', () => ({
+  findListsByGroup: vi.fn()
+}))
+
 import {
   createGroup as createGroupModel,
   findGroups,
@@ -27,6 +31,7 @@ import {
   removeMember as removeMemberModel,
   countAdmins
 } from '../../../api/models/Group.js'
+import { findListsByGroup } from '../../../api/models/List.js'
 import {
   getGroups,
   createGroup,
@@ -121,20 +126,24 @@ describe('createGroup', () => {
 })
 
 describe('getGroup', () => {
-  it('returns full content to a member', async () => {
+  it('returns full content and group lists to a member', async () => {
+    const lists = [{ id: '15', ownerId: '7', name: 'Ryhmän lista', groupId: '1' }]
     findGroupById.mockResolvedValue(group)
     findMembership.mockResolvedValue(membership)
     findGroupMembers.mockResolvedValue([{ id: '7', username: 'matti', role: 'admin' }])
     findJoinRequests.mockResolvedValue([])
+    findListsByGroup.mockResolvedValue(lists)
 
     const { res } = await run(getGroup, { params: { id: '1' }, user: USER })
 
+    expect(findListsByGroup).toHaveBeenCalledWith(1)
     expect(res.status).toHaveBeenCalledWith(200)
     expect(res.json).toHaveBeenCalledWith({
       group,
       membership,
       members: [{ id: '7', username: 'matti', role: 'admin' }],
-      joinRequests: []
+      joinRequests: [],
+      lists
     })
   })
 
@@ -158,6 +167,7 @@ describe('getGroup', () => {
       joinRequest: { status: 'pending' }
     })
     expect(findGroupMembers).not.toHaveBeenCalled()
+    expect(findListsByGroup).not.toHaveBeenCalled()
   })
 
   it('hides a private group from an anonymous user', async () => {

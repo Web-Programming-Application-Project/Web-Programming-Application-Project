@@ -34,6 +34,8 @@ export default function ListDetailpage() {
   }, [id])
 
   const { list, movies, loading, error } = result
+  const backTo = list?.groupId ? `/groups/${list.groupId}` : '/lists'
+  const backLabel = list?.groupId ? 'Takaisin ryhmään' : 'Omat listat'
 
   function handleRemoved(tmdbId) {
     setResult((current) => ({
@@ -53,9 +55,9 @@ export default function ListDetailpage() {
 
   return (
     <div className="container py-4">
-      <Link to="/lists" className="small text-decoration-none">
+      <Link to={backTo} className="small text-decoration-none">
         <i className="bi bi-arrow-left me-1" aria-hidden="true"></i>
-        Omat listat
+        {backLabel}
       </Link>
 
       {loading ? (
