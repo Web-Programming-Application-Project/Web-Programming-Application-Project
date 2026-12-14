@@ -102,24 +102,51 @@ function GroupsHeader({ showForm, onToggleForm }) {
   )
 }
 
+function GroupsSection({ id, title, description, groups, emptyMessage }) {
+  return (
+    <section className="groups-section" aria-labelledby={id}>
+      <div className="groups-section-header">
+        <h2 className="groups-section-title" id={id}>{title}</h2>
+        <span className="groups-section-count">{groups.length}</span>
+      </div>
+      <p className="groups-section-description">{description}</p>
+
+      {groups.length === 0 ? (
+        <p className="groups-status">{emptyMessage}</p>
+      ) : (
+        <div className="groups-grid">
+          {groups.map((group) => (
+            <GroupCard key={group.id} group={group} />
+          ))}
+        </div>
+      )}
+    </section>
+  )
+}
+
 function GroupsList({ groups, loading }) {
   if (loading) {
     return <p className="groups-status">Ladataan ryhmiä…</p>
   }
 
-  if (groups.length === 0) {
-    return (
-      <p className="groups-status">
-        Ei vielä ryhmiä. Luo ensimmäinen ryhmä ”Luo ryhmä” -painikkeella.
-      </p>
-    )
-  }
+  const joinedGroups = groups.filter((group) => group.isMember)
+  const publicGroups = groups.filter((group) => !group.isMember)
 
   return (
-    <div className="groups-grid">
-      {groups.map((group) => (
-        <GroupCard key={group.id} group={group} />
-      ))}
+    <div className="groups-sections">
+      <GroupsSection
+        id="joined-groups-title"
+        title="Omat ryhmät"
+        groups={joinedGroups}
+        emptyMessage="Et ole vielä liittynyt yhtään ryhmään. Luo oma ryhmä tai pyydä liittymistä julkiseen ryhmään."
+      />
+
+      <GroupsSection
+        id="public-groups-title"
+        title="Julkiset ryhmät"
+        groups={publicGroups}
+        emptyMessage="Ei julkisia ryhmiä, joihin voisit liittyä juuri nyt."
+      />
     </div>
   )
 }
