@@ -3,12 +3,26 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('../../../api/models/Rating.js', () => ({
   findRatingsByUser: vi.fn(),
   saveRating: vi.fn(),
+  findReviewsByMovie: vi.fn(),
+  findAveragesByMovies: vi.fn(),
 }))
 
-import { findRatingsByUser, saveRating } from '../../../api/models/Rating.js'
+vi.mock('../../../api/models/Group.js', () => ({
+  findMembership: vi.fn(),
+}))
+
+import {
+  findRatingsByUser,
+  saveRating,
+  findReviewsByMovie,
+  findAveragesByMovies,
+} from '../../../api/models/Rating.js'
+import { findMembership } from '../../../api/models/Group.js'
 import {
   getRatings,
   setRating,
+  getMovieReviews,
+  getAverages,
 } from '../../../api/controllers/RatingController.js'
 
 const run = async (handler, req) => {
@@ -17,8 +31,12 @@ const run = async (handler, req) => {
   return res
 }
 
-const rate = (tmdbId, rating) =>
-  run(setRating, { params: { tmdbId }, body: { rating }, user: { id: 7 } })
+const rate = (tmdbId, rating, extra = { visibility: 'private' }) =>
+  run(setRating, {
+    params: { tmdbId },
+    body: { rating, ...extra },
+    user: { id: 7 },
+  })
 
 beforeEach(() => {
   vi.resetAllMocks()
@@ -42,6 +60,8 @@ describe('setRating', () => {
       userId: 7,
       tmdbId: 603,
       rating: 4,
+      visibility: 'private',
+      groupIds: [],
     })
     expect(res.status).toHaveBeenCalledWith(200)
   })
@@ -63,5 +83,76 @@ describe('setRating', () => {
 
     expect(res.status).toHaveBeenCalledWith(400)
     expect(saveRating).not.toHaveBeenCalled()
+  })
+
+  it('invalid visibility', async () => {
+    const missing = await rate('603', 4, {})
+    const unknown = await rate('603', 4, { visibility: 'friends' })
+
+    expect(missing.status).toHaveBeenCalledWith(400)
+    expect(unknown.status).toHaveBeenCalledWith(400)
+    expect(saveRating).not.toHaveBeenCalled()
+  })
+})
+
+describe('setRating groups', () => {
+  it('group needs groups', async () => {
+    const res = await rate('603', 4, { visibility: 'group', groupIds: [] })
+
+    expect(res.status).toHaveBeenCalledWith(400)
+    expect(saveRating).not.toHaveBeenCalled()
+  })
+
+  it('group member only', async () => {
+    findMembership.mockResolvedValueOnce({ role: 'member' }).mockResolvedValueOnce(null)
+
+    const res = await rate('603', 4, { visibility: 'group', groupIds: [1, 2] })
+
+    expect(res.status).toHaveBeenCalledWith(403)
+    expect(saveRating).not.toHaveBeenCalled()
+  })
+
+  it('save to groups', async () => {
+    findMembership.mockResolvedValue({ role: 'member' })
+
+    const res = await rate('603', 4, { visibility: 'group', groupIds: ['1', 2] })
+
+    expect(saveRating).toHaveBeenCalledWith({
+      userId: 7,
+      tmdbId: 603,
+      rating: 4,
+      visibility: 'group',
+      groupIds: [1, 2],
+    })
+    expect(res.status).toHaveBeenCalledWith(200)
+  })
+})
+
+describe('getMovieReviews', () => {
+  it('reviews', async () => {
+    const reviews = [{ username: 'matti', rating: 4, createdAt: '2026-12-14' }]
+    findReviewsByMovie.mockResolvedValue(reviews)
+
+    const res = await run(getMovieReviews, { params: { id: '603' } })
+
+    expect(findReviewsByMovie).toHaveBeenCalledWith(603, null)
+    expect(res.json).toHaveBeenCalledWith({ reviews })
+  })
+
+  it('invalid id', async () => {
+    const res = await run(getMovieReviews, { params: { id: 'abc' } })
+
+    expect(res.status).toHaveBeenCalledWith(400)
+    expect(findReviewsByMovie).not.toHaveBeenCalled()
+  })
+})
+
+describe('getAverages', () => {
+  it('averages', async () => {
+    findAveragesByMovies.mockResolvedValue({})
+
+    await run(getAverages, { query: { ids: '603,abc,604' }, user: { id: 7 } })
+
+    expect(findAveragesByMovies).toHaveBeenCalledWith([603, 604], 7)
   })
 })

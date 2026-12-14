@@ -1,5 +1,6 @@
 -- Database is automatically created from POSTGRES_DB environment variable
 -- No need to create database manually since PostgreSQL container handles this
+DROP TABLE IF EXISTS rating_groups;
 DROP TABLE IF EXISTS ratings;
 DROP TABLE IF EXISTS list_items;
 DROP TABLE IF EXISTS lists;
@@ -82,5 +83,15 @@ CREATE TABLE ratings (
     user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     movie_id BIGINT NOT NULL REFERENCES movies(id) ON DELETE CASCADE,
     rating SMALLINT NOT NULL,
+    visibility TEXT NOT NULL DEFAULT 'private' CHECK (visibility IN ('private', 'group', 'public')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (user_id, movie_id)
+);
+
+CREATE TABLE rating_groups (
+    user_id BIGINT NOT NULL,
+    movie_id BIGINT NOT NULL,
+    group_id BIGINT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+    PRIMARY KEY (user_id, movie_id, group_id),
+    FOREIGN KEY (user_id, movie_id) REFERENCES ratings(user_id, movie_id) ON DELETE CASCADE
 );

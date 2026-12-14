@@ -78,7 +78,25 @@ function MovieRowContent({ movie, rating, onRate }) {
   )
 }
 
-function MovieCardContent({ movie, rating }) {
+// julkinen ja ryhmien keskiarvo
+function MovieAverage({ average }) {
+  if (!average) return null
+
+  const { public: all, group } = average
+
+  return (
+    <p className="card-text small text-muted mb-0">
+      {all.count > 0 && (
+        <span><i className="bi bi-star-fill text-warning"></i> {all.avg} ({all.count})</span>
+      )}
+      {group.count > 0 && (
+        <span className="ms-2"><i className="bi bi-people-fill"></i> {group.avg} ({group.count})</span>
+      )}
+    </p>
+  )
+}
+
+function MovieCardContent({ movie, rating, average }) {
   const year = movie.releaseDate?.slice(0, 4)
 
   return (
@@ -90,17 +108,18 @@ function MovieCardContent({ movie, rating }) {
           {year}
           <MovieRating rating={rating} className="float-end" />
         </p>
+        <MovieAverage average={average} />
       </div>
     </>
   )
 }
 
-export default function MovieCard({ movie, listId, listName, onRemoved, rating, onRate, onSelect, variant = 'card', showActions = true }) {
+export default function MovieCard({ movie, listId, listName, onRemoved, rating, average, onRate, onSelect, variant = 'card', showActions = true }) {
   const { user } = useAuth()
   const isRow = variant === 'row'
   const content = isRow
     ? <MovieRowContent movie={movie} rating={rating} onRate={onRate} />
-    : <MovieCardContent movie={movie} rating={rating} />
+    : <MovieCardContent movie={movie} rating={rating} average={average} />
 
   return (
     <div className={`card movie-card border-0 shadow-sm${isRow ? ' movie-card--row' : ' h-100'}`}>
