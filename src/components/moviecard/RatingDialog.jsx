@@ -7,6 +7,9 @@ const VISIBILITIES = [
   { value: 'public', label: 'Julkinen' }
 ]
 
+const DEFAULT_MAX_REVIEW_WORDS = 500
+const countWords = (text) => text.trim().split(/\s+/).filter(Boolean).length
+
 function useMyGroups() {
   const [groups, setGroups] = useState([])
   const [error, setError] = useState('')
@@ -58,11 +61,24 @@ function GroupPicker({ groups, groupIds, onToggle }) {
   ))
 }
 
-export default function RatingDialog({ movie, rating, onSave, onClose }) {
+export default function RatingDialog({
+  movie,
+  rating,
+  initialReview = '',
+  maxWords = DEFAULT_MAX_REVIEW_WORDS,
+  onSave,
+  onClose,
+}) {
   const [visibility, setVisibility] = useState('private')
   const [groupIds, setGroupIds] = useState([])
+  const [review, setReview] = useState(initialReview)
   const [saveError, setSaveError] = useState('')
   const { groups, error } = useMyGroups()
+
+  const wordCount = countWords(review)
+  const reviewError = wordCount > maxWords
+    ? `Arvostelu saa olla enintään ${maxWords} sanaa`
+    : ''
 
   function toggleGroup(id) {
     setGroupIds((current) => (
@@ -71,15 +87,22 @@ export default function RatingDialog({ movie, rating, onSave, onClose }) {
   }
 
   async function handleSave() {
+    if (!canSave) return
+
     try {
-      await onSave(visibility, visibility === 'group' ? groupIds : [])
+      await onSave(
+        visibility,
+        visibility === 'group' ? groupIds : [],
+        review.trim(),
+      )
       onClose()
     } catch (err) {
       setSaveError(err.message)
     }
   }
 
-  const canSave = visibility !== 'group' || groupIds.length > 0
+  const canSave =
+    (visibility !== 'group' || groupIds.length > 0) && !reviewError
   const message = saveError || error
 
   return (
@@ -93,7 +116,7 @@ export default function RatingDialog({ movie, rating, onSave, onClose }) {
           if (event.target === event.currentTarget) onClose()
         }}
       >
-        <div className="modal-dialog modal-dialog-centered modal-sm">
+        <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable">
           <div className="modal-content">
             <div className="modal-header">
               <h2 className="modal-title fs-6">
@@ -107,6 +130,30 @@ export default function RatingDialog({ movie, rating, onSave, onClose }) {
               {visibility === 'group' && (
                 <GroupPicker groups={groups} groupIds={groupIds} onToggle={toggleGroup} />
               )}
+
+              <label className="form-label mt-3" htmlFor="rating-review">
+                Kirjoitettu arvostelu <span className="text-muted">(valinnainen)</span>
+              </label>
+              <textarea
+                id="rating-review"
+                className={`form-control${reviewError ? ' is-invalid' : ''}`}
+                rows="4"
+                value={review}
+                onChange={(event) => {
+                  setReview(event.target.value)
+                  setSaveError('')
+                }}
+                placeholder="Kerro lyhyesti, mitä ajattelit elokuvasta…"
+                aria-invalid={Boolean(reviewError)}
+                aria-describedby="rating-review-help"
+              ></textarea>
+              <div
+                id="rating-review-help"
+                className={`small mt-1 ${reviewError ? 'text-danger' : 'text-muted'}`}
+              >
+                {reviewError || `${wordCount}/${maxWords} sanaa`}
+              </div>
+
               {message && <p className="alert alert-danger small mt-3 mb-0" role="alert">{message}</p>}
             </div>
 

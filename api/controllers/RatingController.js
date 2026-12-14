@@ -1,5 +1,6 @@
 import {
   findRatingsByUser,
+  findReviewTextsByUser,
   saveRating,
   findReviewsByMovie,
   findAveragesByMovies,
@@ -9,12 +10,23 @@ import { parseId } from './ListController.js'
 
 const VISIBILITIES = ['private', 'group', 'public']
 const MAX_AVERAGE_IDS = 50
+const MAX_REVIEW_WORDS = 500
 
 // arvosanat 1-5 jne
 const parseRating = (value) =>
   Number.isInteger(value) && value >= 1 && value <= 5 ? value : null
 
 const parseVisibility = (value) => (VISIBILITIES.includes(value) ? value : null)
+
+const countWords = (text) => text.split(/\s+/).filter(Boolean).length
+
+const parseReview = (value) => {
+  if (value === undefined || value === null) return ''
+  if (typeof value !== 'string') return null
+
+  const review = value.trim()
+  return countWords(review) <= MAX_REVIEW_WORDS ? review : null
+}
 
 const parseGroupIds = (value) => {
   if (!Array.isArray(value)) return []
@@ -31,8 +43,11 @@ const isMemberOfAll = async (groupIds, userId) => {
 
 const getRatings = async (req, res, next) => {
   try {
-    const ratings = await findRatingsByUser(req.user.id)
-    res.status(200).json({ ratings })
+    const [ratings, reviews] = await Promise.all([
+      findRatingsByUser(req.user.id),
+      findReviewTextsByUser(req.user.id),
+    ])
+    res.status(200).json({ ratings, reviews })
   } catch (error) {
     next(error)
   }
@@ -43,15 +58,21 @@ const readRating = (req) => ({
   rating: parseRating(req.body?.rating),
   visibility: parseVisibility(req.body?.visibility),
   groupIds: parseGroupIds(req.body?.groupIds),
+  review: parseReview(req.body?.review),
 })
 
-const findInputError = ({ tmdbId, rating, visibility, groupIds }) => {
+const findInputError = ({ tmdbId, rating, visibility, groupIds, review }) => {
   if (!tmdbId)
     return { status: 400, message: 'Anna kelvollinen elokuvan tunniste / tmdb id' }
   if (rating === null)
     return { status: 400, message: 'Arvosanan pitää olla 1–5' }
   if (!visibility) return { status: 400, message: 'Virheellinen näkyvyys' }
   if (groupIds === null) return { status: 400, message: 'Virheellinen ryhmä' }
+  if (review === null)
+    return {
+      status: 400,
+      message: `Arvostelu saa olla enintään ${MAX_REVIEW_WORDS} sanaa`,
+    }
   return null
 }
 
@@ -72,7 +93,11 @@ const setRating = async (req, res, next) => {
     if (error) return res.status(error.status).json({ error: error.message })
 
     await saveRating({ userId: req.user.id, ...input })
-    res.status(200).json({ rating: input.rating, visibility: input.visibility })
+    res.status(200).json({
+      rating: input.rating,
+      visibility: input.visibility,
+      review: input.review,
+    })
   } catch (error) {
     next(error)
   }

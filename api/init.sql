@@ -84,6 +84,7 @@ CREATE TABLE ratings (
     movie_id BIGINT NOT NULL REFERENCES movies(id) ON DELETE CASCADE,
     rating SMALLINT NOT NULL,
     visibility TEXT NOT NULL DEFAULT 'private' CHECK (visibility IN ('private', 'group', 'public')),
+    review TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (user_id, movie_id)
 );
