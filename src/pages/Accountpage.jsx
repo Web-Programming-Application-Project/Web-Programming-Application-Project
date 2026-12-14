@@ -44,39 +44,61 @@ function usePasswordChange() {
 
 function PasswordForm() {
   const { error, message, loading, changePassword } = usePasswordChange()
+  const [showForm, setShowForm] = useState(false)
 
   return (
     <>
-      <h2 className="h5 mb-3">Vaihda salasana</h2>
-
-      <form onSubmit={changePassword}>
-        <FormField
-          label="Nykyinen salasana"
-          name="currentPassword"
-          type="password"
-          autoComplete="current-password"
-        />
-        <FormField
-          label="Uusi salasana"
-          name="newPassword"
-          type="password"
-          minLength={8}
-          maxLength={128}
-          autoComplete="new-password"
-        />
-        <FormField
-          label="Vahvista uusi salasana"
-          name="confirmPassword"
-          type="password"
-          minLength={8}
-          maxLength={128}
-          autoComplete="new-password"
-        />
-
-        <button className="btn btn-primary w-100" disabled={loading}>
-          {loading ? 'Vaihdetaan…' : 'Vaihda salasana'}
+      {!showForm && (
+        <button
+          type="button"
+          className="btn btn-primary w-100"
+          aria-expanded="false"
+          onClick={() => setShowForm(true)}
+        >
+          Vaihda salasana
         </button>
-      </form>
+      )}
+
+      {showForm && (
+        <form onSubmit={changePassword}>
+          <FormField
+            label="Nykyinen salasana"
+            name="currentPassword"
+            type="password"
+            autoComplete="current-password"
+          />
+          <FormField
+            label="Uusi salasana"
+            name="newPassword"
+            type="password"
+            minLength={8}
+            maxLength={128}
+            autoComplete="new-password"
+          />
+          <FormField
+            label="Vahvista uusi salasana"
+            name="confirmPassword"
+            type="password"
+            minLength={8}
+            maxLength={128}
+            autoComplete="new-password"
+          />
+
+          <div className="d-flex gap-2">
+            <button className="btn btn-primary flex-grow-1" disabled={loading}>
+              {loading ? 'Vaihdetaan…' : 'Vaihda salasana'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline-secondary"
+              disabled={loading}
+              onClick={() => setShowForm(false)}
+            >
+              Peruuta
+            </button>
+          </div>
+        </form>
+      )}
 
       {message && <p className="alert alert-success mt-3 mb-0" role="status">{message}</p>}
       {error && <p className="alert alert-danger mt-3 mb-0" role="alert">{error}</p>}
