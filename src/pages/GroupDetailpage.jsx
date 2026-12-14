@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api.js'
+import GroupChat from '../components/group/GroupChat.jsx'
 import './GroupDetailpage.css'
 
 const memberLabel = (count) => `${count} ${count === 1 ? 'jäsen' : 'jäsentä'}`
@@ -579,6 +580,8 @@ function MemberView({ membership, members, joinRequests, lists, isAdmin, actions
           onClose={actions.closeListsPanel}
         />
       )}
+
+      <GroupChat groupId={membership.groupId} currentUserId={membership.userId} />
 
       <MembersCard
         members={members}

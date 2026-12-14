@@ -13,12 +13,15 @@ import {
   deleteGroup
 } from '../controllers/GroupController.js'
 import { requireAuth, optionalAuth } from '../middleware/auth.js'
+import { getGroupMessages, createGroupMessage } from '../controllers/GroupMessageController.js'
 
 const router = Router()
 
 router.get('/', optionalAuth, getGroups)
 router.post('/', requireAuth, createGroup)
 router.get('/:id', optionalAuth, getGroup)
+router.get('/:id/messages', requireAuth, getGroupMessages)
+router.post('/:id/messages', requireAuth, createGroupMessage)
 router.post('/:id/join-requests', requireAuth, requestToJoin)
 router.get('/:id/join-requests', requireAuth, getJoinRequests)
 router.patch('/:id/join-requests/:userId', requireAuth, updateJoinRequest)
