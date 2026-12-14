@@ -34,8 +34,16 @@ export function AuthProvider({ children }) {
     setUser(null)
   }
 
+  async function deleteAccount(password) {
+    await api('/auth/account', {
+      method: 'DELETE',
+      body: { password },
+    })
+    setUser(null)
+  }
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, deleteAccount }}>
       {children}
     </AuthContext.Provider>
   )
