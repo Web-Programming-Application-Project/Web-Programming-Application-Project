@@ -14,7 +14,7 @@ const backLink = (list) => (
 
 export default function ListDetailpage() {
   const { id } = useParams()
-  const { ratings, rate } = useRatings()
+  const { ratings, reviews, rate } = useRatings()
   const [result, setResult] = useState({ list: null, movies: [], loading: true, error: '' })
   const [pending, setPending] = useState(null)
 
@@ -105,7 +105,10 @@ export default function ListDetailpage() {
         <RatingDialog
           movie={pending.movie}
           rating={pending.rating}
-          onSave={(visibility, groupIds) => rate(pending.movie.id, pending.rating, visibility, groupIds)}
+          initialReview={reviews[pending.movie.id] ?? ''}
+          onSave={(visibility, groupIds, review) =>
+            rate(pending.movie.id, pending.rating, visibility, groupIds, review)
+          }
           onClose={() => setPending(null)}
         />
       )}

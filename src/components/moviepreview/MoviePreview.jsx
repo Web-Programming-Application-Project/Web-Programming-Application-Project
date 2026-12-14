@@ -160,12 +160,17 @@ export default function MoviePreview({ movieId, onClose }) {
                   ) : (
                     <ul className="list-group list-group-flush">
                       {reviews.map((review, index) => (
-                        <li key={index} className="list-group-item d-flex justify-content-between px-0">
-                          <span>{review.username}</span>
-                          <span className="text-muted small">
-                            <i className="bi bi-star-fill text-warning"></i> {review.rating}/5
-                            <span className="ms-2">{new Date(review.createdAt).toLocaleDateString('fi-FI')}</span>
-                          </span>
+                        <li key={index} className="list-group-item px-0">
+                          <div className="d-flex justify-content-between gap-3">
+                            <span>{review.username}</span>
+                            <span className="text-muted small text-nowrap">
+                              <i className="bi bi-star-fill text-warning"></i> {review.rating}/5
+                              <span className="ms-2">{new Date(review.createdAt).toLocaleDateString('fi-FI')}</span>
+                            </span>
+                          </div>
+                          {review.review && (
+                            <p className="small text-break mt-2 mb-0">{review.review}</p>
+                          )}
                         </li>
                       ))}
                     </ul>

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('../../../api/models/Rating.js', () => ({
   findRatingsByUser: vi.fn(),
+  findReviewTextsByUser: vi.fn(),
   saveRating: vi.fn(),
   findReviewsByMovie: vi.fn(),
   findAveragesByMovies: vi.fn(),
@@ -13,6 +14,7 @@ vi.mock('../../../api/models/Group.js', () => ({
 
 import {
   findRatingsByUser,
+  findReviewTextsByUser,
   saveRating,
   findReviewsByMovie,
   findAveragesByMovies,
@@ -43,12 +45,16 @@ beforeEach(() => {
 })
 
 describe('getRatings', () => {
-  it('ratings', async () => {
+  it('ratings and review texts', async () => {
     findRatingsByUser.mockResolvedValue({ 603: 9 })
+    findReviewTextsByUser.mockResolvedValue({ 603: 'Erinomainen elokuva.' })
 
     const res = await run(getRatings, { user: { id: 7 } })
 
-    expect(res.json).toHaveBeenCalledWith({ ratings: { 603: 9 } })
+    expect(res.json).toHaveBeenCalledWith({
+      ratings: { 603: 9 },
+      reviews: { 603: 'Erinomainen elokuva.' },
+    })
   })
 })
 
@@ -62,8 +68,40 @@ describe('setRating', () => {
       rating: 4,
       visibility: 'private',
       groupIds: [],
+      review: '',
     })
     expect(res.status).toHaveBeenCalledWith(200)
+  })
+
+  it('saves review text', async () => {
+    const res = await rate('603', 5, {
+      visibility: 'public',
+      review: '  Hyvä elokuva, hyvä tarina.  ',
+    })
+
+    expect(saveRating).toHaveBeenCalledWith({
+      userId: 7,
+      tmdbId: 603,
+      rating: 5,
+      visibility: 'public',
+      groupIds: [],
+      review: 'Hyvä elokuva, hyvä tarina.',
+    })
+    expect(res.json).toHaveBeenCalledWith({
+      rating: 5,
+      visibility: 'public',
+      review: 'Hyvä elokuva, hyvä tarina.',
+    })
+  })
+
+  it('rejects a review over 500 words', async () => {
+    const res = await rate('603', 5, {
+      visibility: 'private',
+      review: Array.from({ length: 501 }, (_, index) => `sana${index}`).join(' '),
+    })
+
+    expect(res.status).toHaveBeenCalledWith(400)
+    expect(saveRating).not.toHaveBeenCalled()
   })
 
   it('invalid rating', async () => {
@@ -123,6 +161,7 @@ describe('setRating groups', () => {
       rating: 4,
       visibility: 'group',
       groupIds: [1, 2],
+      review: '',
     })
     expect(res.status).toHaveBeenCalledWith(200)
   })
@@ -130,7 +169,12 @@ describe('setRating groups', () => {
 
 describe('getMovieReviews', () => {
   it('reviews', async () => {
-    const reviews = [{ username: 'matti', rating: 4, createdAt: '2026-12-14' }]
+    const reviews = [{
+      username: 'matti',
+      rating: 4,
+      review: 'Hyvä elokuva.',
+      createdAt: '2026-12-14',
+    }]
     findReviewsByMovie.mockResolvedValue(reviews)
 
     const res = await run(getMovieReviews, { params: { id: '603' } })
