@@ -24,10 +24,10 @@ export function useRatings() {
     }
   }, [user])
 
-  async function rate(tmdbId, rating) {
+  async function rate(tmdbId, rating, visibility, groupIds) {
     await api(`/ratings/${tmdbId}`, {
       method: 'PUT',
-      body: { rating },
+      body: { rating, visibility, groupIds },
     })
     setRatings((current) => ({ ...current, [tmdbId]: rating }))
   }

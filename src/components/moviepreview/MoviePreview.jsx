@@ -10,6 +10,7 @@ export default function MoviePreview({ movieId, onClose }) {
   const [error, setError] = useState('')
   const [image, setImage] = useState(null)
   const [showTrailer, setShowTrailer] = useState(false)
+  const [reviews, setReviews] = useState([])
 
   useEffect(() => {
     let cancelled = false
@@ -20,6 +21,14 @@ export default function MoviePreview({ movieId, onClose }) {
       })
       .catch((err) => {
         if (!cancelled) setError(err.message)
+      })
+
+    api(`/movies/${movieId}/reviews`)
+      .then((data) => {
+        if (!cancelled) setReviews(data.reviews)
+      })
+      .catch(() => {
+        if (!cancelled) setReviews([])
       })
 
     return () => {
@@ -144,6 +153,23 @@ export default function MoviePreview({ movieId, onClose }) {
                       )}
                     </div>
                   </div>
+
+                  <h3 className="h6 mt-4">Arvostelut</h3>
+                  {reviews.length === 0 ? (
+                    <p className="text-muted small mb-0">Ei vielä arvosteluja.</p>
+                  ) : (
+                    <ul className="list-group list-group-flush">
+                      {reviews.map((review, index) => (
+                        <li key={index} className="list-group-item d-flex justify-content-between px-0">
+                          <span>{review.username}</span>
+                          <span className="text-muted small">
+                            <i className="bi bi-star-fill text-warning"></i> {review.rating}/5
+                            <span className="ms-2">{new Date(review.createdAt).toLocaleDateString('fi-FI')}</span>
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </>
               )}
             </div>

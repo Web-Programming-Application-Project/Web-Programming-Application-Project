@@ -4,6 +4,7 @@ import { useCategories } from '../services/useCategories.js'
 import MovieCard from '../components/moviecard/Moviecard.jsx'
 import MoviePreview from '../components/moviepreview/MoviePreview.jsx'
 import { useRatings } from '../services/useRatings.js'
+import { useAverages } from '../services/useAverages.js'
 import '../components/moviecard/Moviecard.css'
 
 const sortOptions = [
@@ -58,7 +59,7 @@ function Filters({ category, sort, onCategory, onSort }) {
   )
 }
 
-function MovieList({ movies, ratings, loading, error, onSelect }) {
+function MovieList({ movies, ratings, averages, loading, error, onSelect }) {
   if (error) return <p className="alert alert-danger" role="alert">{error}</p>
 
   if (loading) {
@@ -79,6 +80,7 @@ function MovieList({ movies, ratings, loading, error, onSelect }) {
           <MovieCard
             movie={movie}
             rating={ratings[movie.id]}
+            average={averages[movie.id]}
             onSelect={onSelect}
           />
         </div>
@@ -164,6 +166,7 @@ export default function Homepage() {
     page,
   )
   const { ratings } = useRatings()
+  const averages = useAverages(movies)
 
   function selectCategory(category) {
     setSelectedCategory(category)
@@ -192,6 +195,7 @@ export default function Homepage() {
       <MovieList
         movies={movies}
         ratings={ratings}
+        averages={averages}
         loading={loading}
         error={error}
         onSelect={(movie) => setSelectedId(movie.id)}

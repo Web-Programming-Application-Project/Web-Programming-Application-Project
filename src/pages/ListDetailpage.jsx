@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../api.js'
 import MovieCard from '../components/moviecard/Moviecard.jsx'
+import RatingDialog from '../components/moviecard/RatingDialog.jsx'
 import ShareListButton from '../components/list/ShareListButton.jsx'
 import { useRatings } from '../services/useRatings.js'
 
@@ -15,7 +16,7 @@ export default function ListDetailpage() {
   const { id } = useParams()
   const { ratings, rate } = useRatings()
   const [result, setResult] = useState({ list: null, movies: [], loading: true, error: '' })
-  const [ratingError, setRatingError] = useState('')
+  const [pending, setPending] = useState(null)
 
   useEffect(() => {
     let cancelled = false
@@ -49,13 +50,8 @@ export default function ListDetailpage() {
     }))
   }
 
-  async function handleRate(tmdbId, value) {
-    try {
-      await rate(tmdbId, value)
-      setRatingError('')
-    } catch (err) {
-      setRatingError(err.message)
-    }
+  function handleRate(tmdbId, value) {
+    setPending({ movie: movies.find((movie) => movie.id === tmdbId), rating: value })
   }
 
   return (
@@ -82,8 +78,6 @@ export default function ListDetailpage() {
             <ShareListButton listId={list.id} />
           </div>
 
-          {ratingError && <p className="alert alert-danger" role="alert">{ratingError}</p>}
-
           {movies.length === 0 ? (
             <p className="text-muted">
               Lista on tyhjä. Lisää elokuvia etusivun tai haun plussapainikkeella.
@@ -105,6 +99,15 @@ export default function ListDetailpage() {
             </div>
           )}
         </>
+      )}
+
+      {pending && (
+        <RatingDialog
+          movie={pending.movie}
+          rating={pending.rating}
+          onSave={(visibility, groupIds) => rate(pending.movie.id, pending.rating, visibility, groupIds)}
+          onClose={() => setPending(null)}
+        />
       )}
     </div>
   )

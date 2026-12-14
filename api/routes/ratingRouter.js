@@ -1,8 +1,10 @@
 import { Router } from 'express'
-import { getRatings, setRating } from '../controllers/RatingController.js'
-import { requireAuth } from '../middleware/auth.js'
+import { getRatings, setRating, getAverages } from '../controllers/RatingController.js'
+import { requireAuth, optionalAuth } from '../middleware/auth.js'
 
 const router = Router()
+
+router.get('/averages', optionalAuth, getAverages)
 
 router.use(requireAuth)
 
