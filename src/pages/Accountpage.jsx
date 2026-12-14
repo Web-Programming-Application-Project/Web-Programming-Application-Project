@@ -136,26 +136,50 @@ function useAccountDeletion() {
 
 function DeleteAccountForm() {
   const { error, loading, removeAccount } = useAccountDeletion()
+  const [showForm, setShowForm] = useState(false)
 
   return (
     <section className="account-section">
       <h2 className="account-section-title">Poista tili</h2>
       <p className="account-hint">
-        Tilin poistaminen poistaa pysyvästi käyttäjän, arvostelut, listat ja ryhmäien jäsenyydet.
+        Tilin poistaminen poistaa pysyvästi käyttäjän, arvostelut, listat ja ryhmäjäsenyydet.
       </p>
 
-      <form onSubmit={removeAccount}>
-        <FormField
-          label="Vahvista salasana"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-        />
-
-        <button className="account-danger-button" disabled={loading}>
-          {loading ? 'Poistetaan…' : 'Poista tili'}
+      {!showForm && (
+        <button
+          type="button"
+          className="account-danger-button"
+          aria-expanded="false"
+          onClick={() => setShowForm(true)}
+        >
+          Poista tili
         </button>
-      </form>
+      )}
+
+      {showForm && (
+        <form onSubmit={removeAccount}>
+          <FormField
+            label="Vahvista salasana"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+          />
+
+          <div className="d-flex gap-2">
+            <button className="btn btn-danger flex-grow-1" disabled={loading}>
+              {loading ? 'Poistetaan…' : 'Poista tili'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline-secondary"
+              disabled={loading}
+              onClick={() => setShowForm(false)}
+            >
+              Peruuta
+            </button>
+          </div>
+        </form>
+      )}
 
       {error && <p className="account-error" role="alert">{error}</p>}
     </section>
