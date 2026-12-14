@@ -1,7 +1,7 @@
 import argon2 from 'argon2'
 import jwt from 'jsonwebtoken'
 import {
-  createUser, findByEmail, findByUsername, findByIdentifier, findById, updatePassword
+  createUser, findByEmail, findByUsername, findByIdentifier, findById, updatePassword, deleteUser
 } from '../models/User.js'
 import { sendPasswordResetEmail } from '../services/mailer.js'
 import { COOKIE_NAME, TOKEN_CLAIMS } from '../config.js'
@@ -208,6 +208,39 @@ const changePassword = async (req, res, next) => {
   }
 }
 
+// tilin poisto vaatii salasanan vahvistuksen
+const parseAccountDeletion = ({ password } = {}) =>
+  typeof password === 'string' && password.length > 0 ? { password } : null
+
+// tarkistaa salasanan ja palauttaa joko käyttäjän tai virheen
+const authorizeAccountDeletion = async (req) => {
+  const data = parseAccountDeletion(req.body)
+  if (!data) return { status: 400, error: 'Anna salasana tilin poistamiseksi' }
+
+  const user = await findById(req.user.id)
+  if (!user) return { status: 401, error: 'Istunto ei ole voimassa' }
+
+  const matches = await argon2.verify(user.passwordHash, data.password)
+  if (!matches) return { status: 400, error: 'Salasana on väärä' }
+
+  return { user }
+}
+
+const deleteAccount = async (req, res, next) => {
+  try {
+    const { user, status, error: message } = await authorizeAccountDeletion(req)
+    if (!user) return res.status(status).json({ error: message })
+
+    const { deleted } = await deleteUser(user.id)
+    if (!deleted) return res.status(404).json({ error: 'Käyttäjää ei löydy' })
+
+    res.clearCookie(COOKIE_NAME, cookieOptions)
+    res.status(204).end()
+  } catch (error) {
+    next(error)
+  }
+}
+
 const me = (req, res) => res.json({ user: req.user })
 
 const logout = (req, res) => {
@@ -221,6 +254,7 @@ export {
   me,
   logout,
   changePassword,
+  deleteAccount,
   requestPasswordReset,
   confirmPasswordReset
 }

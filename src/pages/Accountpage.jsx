@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../components/authContext'
 import { api } from '../api.js'
 import FormField from '../components/FormField'
@@ -106,6 +107,62 @@ function PasswordForm() {
   )
 }
 
+function useAccountDeletion() {
+  const { deleteAccount } = useAuth()
+  const navigate = useNavigate()
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+
+  async function removeAccount(event) {
+    event.preventDefault()
+    setError('')
+
+    const password = event.currentTarget.password.value
+    if (!window.confirm('Poistetaanko tili? Myös arvostelusi ja listasi poistetaan.')) return
+
+    setLoading(true)
+    try {
+      await deleteAccount(password)
+      navigate('/', { replace: true })
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return { error, loading, removeAccount }
+}
+
+function DeleteAccountForm() {
+  const { error, loading, removeAccount } = useAccountDeletion()
+
+  return (
+    <section className="account-section">
+      <h2 className="account-section-title">Poista tili</h2>
+      <p className="account-hint">
+        Tilin poistaminen poistaa pysyvästi käyttäjän, arvostelut, listat ja ryhmäien jäsenyydet.
+      </p>
+
+      <form onSubmit={removeAccount}>
+        <FormField
+          label="Vahvista salasana"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+        />
+
+        <button className="account-danger-button" disabled={loading}>
+          {loading ? 'Poistetaan…' : 'Poista tili'}
+        </button>
+      </form>
+
+      {error && <p className="account-error" role="alert">{error}</p>}
+    </section>
+  )
+}
+
+
 export default function Accountpage() {
   const { user } = useAuth()
 
@@ -128,6 +185,7 @@ export default function Accountpage() {
           <hr className="my-4" />
 
           <PasswordForm />
+          <DeleteAccountForm />
         </div>
       </div>
     </div>

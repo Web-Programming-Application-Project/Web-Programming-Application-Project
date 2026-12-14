@@ -51,4 +51,15 @@ const updatePassword = async (id, passwordHash) => {
   await pool.query('UPDATE users SET hashed_password = $2 WHERE id = $1', [id, passwordHash])
 }
 
-export { createUser, findByEmail, findByUsername, findByIdentifier, findById, updatePassword }
+const deleteUser = async (id) => {
+  const result = await pool.query(
+    `DELETE FROM users
+     WHERE id = $1
+     RETURNING id`,
+    [id]
+  )
+  return { deleted: result.rowCount > 0 }
+}
+
+
+export { createUser, findByEmail, findByUsername, findByIdentifier, findById, updatePassword, deleteUser }
