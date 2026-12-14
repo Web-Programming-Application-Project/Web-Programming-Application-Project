@@ -6,6 +6,7 @@ DROP TABLE IF EXISTS list_items;
 DROP TABLE IF EXISTS lists;
 DROP TABLE IF EXISTS movies;
 DROP TABLE IF EXISTS test;
+DROP TABLE IF EXISTS group_messages;
 DROP TABLE IF EXISTS group_join_requests;
 DROP TABLE IF EXISTS group_members;
 DROP TABLE IF EXISTS groups;
@@ -53,6 +54,16 @@ CREATE TABLE group_join_requests (
 CREATE INDEX groups_owner_idx ON groups (owner_id);
 CREATE INDEX group_members_user_idx ON group_members (user_id);
 CREATE INDEX group_join_requests_group_idx ON group_join_requests (group_id, status);
+
+CREATE TABLE group_messages (
+    id BIGSERIAL PRIMARY KEY,
+    group_id BIGINT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    content TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX group_messages_group_idx ON group_messages (group_id, id DESC);
 
 INSERT INTO test (description) VALUES ('bar'), ('baz'), ('qux');
 
