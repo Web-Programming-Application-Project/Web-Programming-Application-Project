@@ -16,17 +16,12 @@ import {
   countAdmins
 } from '../models/Group.js'
 import { findListsByGroup } from '../models/List.js'
+import { parseId } from '../utils/parseId.js'
 
 const MAX_NAME_LENGTH = 100
 const JOIN_REQUEST_STATUSES = new Set(['approved', 'rejected'])
 
 const trimmed = (value) => (typeof value === 'string' ? value.trim() : '')
-
-const parseId = (value) => {
-  if (typeof value !== 'string' && typeof value !== 'number') return null
-  const id = Number(value)
-  return Number.isSafeInteger(id) && id > 0 ? id : null
-}
 
 const parseName = (body = {}) => {
   const name = trimmed(body.name)
@@ -264,7 +259,6 @@ const deleteGroup = withGroupAdmin('poistaa ryhmän', async (req, res, groupId) 
 
 
 export {
-  parseId,
   getGroups,
   createGroup,
   getGroup,

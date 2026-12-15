@@ -4,15 +4,10 @@ import {
   findGroupMessages,
   createGroupMessage as createGroupMessageModel
 } from '../models/GroupMessage.js'
+import { parseId } from '../utils/parseId.js'
 
 const MAX_MESSAGE_LENGTH = 2000
 const PAGE_SIZE = 50
-
-const parseId = (value) => {
-  if (typeof value !== 'string' && typeof value !== 'number') return null
-  const id = Number(value)
-  return Number.isSafeInteger(id) && id > 0 ? id : null
-}
 
 const parseContent = (body = {}) => {
   const content = typeof body.content === 'string' ? body.content.trim() : ''
