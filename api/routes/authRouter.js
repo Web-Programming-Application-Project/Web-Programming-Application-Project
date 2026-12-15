@@ -17,8 +17,25 @@ const resetLimiter = rateLimit({
   message: { error: 'Liikaa pyyntöjä, yritä myöhemmin uudelleen' }
 })
 
-router.post('/register', register)
-router.post('/login', login)
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  skipSuccessfulRequests: true,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Liian monta kirjautumisyritystä, yritä myöhemmin uudelleen' }
+})
+
+const registerLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Liian monta rekisteröitymistä, yritä myöhemmin uudelleen' }
+})
+
+router.post('/register', registerLimiter, register)
+router.post('/login', loginLimiter, login)
 router.get('/me', requireAuth, me)
 router.post('/logout', logout)
 router.patch('/password', requireAuth, changePassword)
