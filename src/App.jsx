@@ -17,6 +17,7 @@ import Groupspage from './pages/Groupspage'
 import GroupDetailpage from './pages/GroupDetailpage'
 import Privacypage from './pages/Privacypage'
 import Licensespage from './pages/Licensespage'
+import Termspage from './pages/Termspage'
 
 function App() {
 
@@ -42,6 +43,7 @@ function App() {
           <Route path="/shared/:token" element={<SharedListpage />} />
           <Route path="/privacy" element={<Privacypage />} />
           <Route path="/licenses" element={<Licensespage />} />
+          <Route path="/terms" element={<Termspage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
         <Footer />

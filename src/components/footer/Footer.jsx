@@ -36,6 +36,7 @@ export default function Footer() {
         <div className="d-flex flex-wrap justify-content-center justify-content-md-between gap-2 small text-muted border-top pt-3 mt-3">
           <span>This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
           <span>
+            <Link className="link-secondary me-3" to="/terms">Käyttöehdot</Link>
             <Link className="link-secondary me-3" to="/privacy">Tietosuoja</Link>
             <Link className="link-secondary" to="/licenses">Lisenssit</Link>
           </span>
