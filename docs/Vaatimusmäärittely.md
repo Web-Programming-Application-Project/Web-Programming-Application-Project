@@ -1,9 +1,9 @@
 # Vaatimusmäärittely: Elokuvaharrastajien yhteisöpalvelu
 
-**Versio:** 0.1 (luonnos asiakastapaamista varten)  
-**Päivämäärä:** 29.10.2026  
+**Versio:** 0.2
+**Päivämäärä:** 15.12.2026  
 **Laatija:** Projektiryhmä SG 8  
-**Tila:** Luonnos, perustuu asiakkaan kertomukseen 28.10 ja 29.10. QA -Tilaisuuteen. Ei vielä hyväksytty.
+**Tila:** Päivitetty vastaamaan projektin nykytilaa.
 
 ## 1. Tausta ja tavoite
 
@@ -30,7 +30,7 @@ Asiakas on elokuvaharrastajien porukka. Elokuvista keskustellaan ja suosituksia 
 
 - Asiakkaan oma testiporukka ottaa palvelun käyttöön ja pystyy tekemään ryhmän, lisäämään elokuvia ja arvosteluja ilman ohjeistusta.
 - Elokuvan voi löytää haulla alle sekunnissa (ks. NFR-01).
-- Seuraava asiakastapaaminen (palaveri) 30.10.2026.
+- Projektien esitykset 16.12.2026.
 
 ## 2. Käyttäjät ja roolit
 
@@ -61,7 +61,7 @@ Asiakas on elokuvaharrastajien porukka. Elokuvista keskustellaan ja suosituksia 
 
 1. Käyttäjä rekisteröityy (nimimerkki, sähköposti, salasana) ja luo ryhmän _Perjantain elokuvakerho_.
 2. Ystävät löytävät ryhmän ja lähettävät liittymispyynnön. Ylläpitäjä hyväksyy heidät.
-3. Jäsen lisää elokuvan ryhmän sivulle ja antaa sille neljä tähteä sekä lyhyen kommentin.
+3. Jäsen osallistuu ryhmän keskusteluun, luo ryhmälle listan ja lisää elokuvan listalle sekä antaa sille arvostelun.
 4. Toinen jäsen näkee arvostelun nimimerkillä ja ajankohdalla varustettuna.
 
 **Käyttötilanne C: lista kaverille**
@@ -80,144 +80,156 @@ Jokaisella vaatimuksella on yksilöllinen tunniste. Prioriteetit:
 
 Asiakkaan ja tiimin yhteisesti sovittavat Must-vaatimukset ovat MVP:n sisältö.
 
+
 ### 4.1 Elokuvien selaus ja haku
 
-| ID    | Vaatimus                                                                                                                                                        | Prioriteetti |
-| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| FR-01 | Etusivulla näytetään ajankohtaisia elokuvia. Käyttäjä pääsee selaamaan elokuvia heti ilman rekisteröitymispakkoa tai kirjautumisikkunaa.                        | Must         |
-| FR-02 | Elokuvia voi hakea nimellä. Haku löytää elokuvan, vaikka nimeä ei kirjoittaisi täysin oikein.                                                                   | Must         |
-| FR-03 | Elokuvia voi hakea näyttelijän nimellä.                                                                                                                         | Must         |
-| FR-04 | Elokuvia voi suodattaa genren mukaan.                                                                                                                           | Must         |
-| FR-05 | Suodattimia voi yhdistää, esimerkiksi vuosikymmen ja genre ("kasari action"), jotta käyttäjä löytää uutta myös tuntemansa ulkopuolelta.                         | Should       |
-| FR-06 | Elokuvan sivulla näytetään juliste, kuvaus ja perustiedot (nimi, julkaisuvuosi, kesto, ohjaaja, näyttelijät, genre, ikäraja) kuten esim. Finkinon sivuilla.     | Must         |
-| FR-07 | Elokuvatiedot haetaan TMDB tietokannasta. Palvelu ei rakenna omaa elokuvatietokantaa.                                                                           | Must         |
-| FR-08 | Elokuvan sivulla näytetään traileri, jos sellainen on saatavilla.                                                                                               | Could        |
-| FR-09 | Elokuvan sivulla ja haun yhteydessä ehdotetaan samankaltaisia elokuvia, jotta palvelu auttaa löytämään uutta katsottavaa.                                       | Should       |
-| FR-10 | Elokuvan sivulla näytetään teatterinäytösajat rajatuilla paikkakunnilla (aluksi esim. Oulu, Tampere, Helsinki), jos tiedot ovat saatavilla kohtuullisin ehdoin. | Should       |
-| FR-11 | Näytösaikatuki laajennetaan useammalle paikkakunnalle (tavoitteena koko Suomi, myös pienemmät paikkakunnat).                                                    | Could        |
-| FR-12 | Näytösajoissa voi suodattaa teatterin ominaisuuden mukaan (esim. IMAX).                                                                                         | Could        |
+| ID | Vaatimus | Prioriteetti | Tila |
+| --- | --- | --- | --- |
+| FR-01 | Etusivulla näytetään ajankohtaisia elokuvia. Käyttäjä pääsee selaamaan elokuvia heti ilman rekisteröitymispakkoa tai kirjautumisikkunaa. | Must | Toteutettu |
+| FR-02 | Elokuvia voi hakea nimellä. Haku löytää elokuvan, vaikka nimeä ei kirjoittaisi täysin oikein. | Must | Toteutettu |
+| FR-03 | Elokuvia voi hakea näyttelijän nimellä. | Must | Toteutettu |
+| FR-04 | Elokuvia voi suodattaa genren mukaan. | Must | Toteutettu |
+| FR-05 | Suodattimia voi yhdistää, esimerkiksi vuosikymmen ja genre ("kasari action"), jotta käyttäjä löytää uutta myös tuntemansa ulkopuolelta. | Should | Toteutettu |
+| FR-06 | Elokuvan sivulla näytetään juliste, kuvaus ja perustiedot (nimi, julkaisuvuosi, kesto, ohjaaja, näyttelijät, genre, ikäraja) kuten esim. Finkinon sivuilla. | Must | Toteutettu |
+| FR-07 | Elokuvatiedot haetaan TMDB-tietokannasta. Palvelu ei rakenna omaa elokuvatietokantaa. | Must | Toteutettu |
+| FR-08 | Elokuvan sivulla näytetään traileri, jos sellainen on saatavilla. | Could | Toteutettu |
+| FR-09 | Elokuvan sivulla ja haun yhteydessä ehdotetaan samankaltaisia elokuvia, jotta palvelu auttaa löytämään uutta katsottavaa. | Should | Ei toteutettu |
+| FR-10 | Elokuvan sivulla näytetään teatterinäytösajat rajatuilla paikkakunnilla (aluksi esim. Oulu, Tampere, Helsinki), jos tiedot ovat saatavilla kohtuullisin ehdoin. | Should | Ei toteutettu |
+| FR-11 | Näytösaikatuki laajennetaan useammalle paikkakunnalle (tavoitteena koko Suomi, myös pienemmät paikkakunnat). | Could | Ei toteutettu |
+| FR-12 | Näytösajoissa voi suodattaa teatterin ominaisuuden mukaan (esim. IMAX). | Could | Ei toteutettu |
 
 ### 4.2 Käyttäjätili
 
-| ID    | Vaatimus                                                                                                                           | Prioriteetti |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| FR-13 | Käyttäjä voi rekisteröityä antamalla nimimerkin, sähköpostiosoitteen ja salasanan.                                                 | Must         |
-| FR-14 | Käyttäjä voi kirjautua sisään ja ulos.                                                                                             | Must         |
-| FR-15 | Käyttäjä voi palauttaa unohtuneen salasanan sähköpostitse (esim. palautuslinkki tai -koodi).                                       | Must         |
-| FR-16 | Käyttäjä voi poistaa oman käyttäjätilinsä. Tilin poistaminen poistaa myös käyttäjän arvostelut ja muut hänen tallentamansa tiedot. | Must         |
-| FR-17 | Käyttäjä voi muokata profiiliaan ja vaihtaa salasanansa. Nimimerkkiä ei voi vaihtaa. Muita henkilötietoja ei tallenneta.           | Should       |
-| FR-18 | Käyttäjä voi ottaa käyttöön kaksivaiheisen tunnistautumisen (authenticator-sovellus).                                              | Should       |
-| FR-19 | Profiiliin voi liittää tunnisteita, kuten lempigenren. Toimintatapa ja käyttö suosituksissa on vielä suunnittelematta.             | Could        |
+| ID | Vaatimus | Prioriteetti | Tila |
+| --- | --- | --- | --- |
+| FR-13 | Käyttäjä voi rekisteröityä antamalla nimimerkin, sähköpostiosoitteen ja salasanan. | Must | Toteutettu |
+| FR-14 | Käyttäjä voi kirjautua sisään ja ulos. | Must | Toteutettu |
+| FR-15 | Käyttäjä voi palauttaa unohtuneen salasanan sähköpostitse (esim. palautuslinkki tai -koodi). | Must | Toteutettu |
+| FR-16 | Käyttäjä voi poistaa oman käyttäjätilinsä. Tilin poistaminen poistaa myös käyttäjän arvostelut ja muut hänen tallentamansa tiedot. | Must | Toteutettu |
+| FR-17 | Käyttäjä voi muokata profiiliaan ja vaihtaa salasanansa. Nimimerkkiä ei voi vaihtaa. Muita henkilötietoja ei tallenneta. | Should | Toteutettu |
+| FR-18 | Käyttäjä voi ottaa käyttöön kaksivaiheisen tunnistautumisen (authenticator-sovellus). | Should | Ei toteutettu |
+| FR-19 | Profiiliin voi liittää tunnisteita, kuten lempigenren. Toimintatapa ja käyttö suosituksissa on vielä suunnittelematta. | Could | Ei toteutettu |
 
 ### 4.3 Ryhmät
 
-| ID    | Vaatimus                                                                                                                       | Prioriteetti |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------ | ------------ |
-| FR-20 | Rekisteröitynyt käyttäjä voi luoda ryhmän ja nimetä sen. Luoja on ryhmän ylläpitäjä.                                           | Must         |
-| FR-21 | Ryhmään ei pääse kuka tahansa. Käyttäjä lähettää liittymispyynnön ryhmän sivulla ja ryhmän ylläpitäjä hyväksyy tai hylkää sen. | Must         |
-| FR-22 | Ryhmän ylläpitäjä voi valita, onko ryhmä julkinen (näkyy palvelussa) vai yksityinen.                                           | Should       |
-| FR-23 | Julkiset ryhmät ovat löydettävissä palvelun kautta, jotta käyttäjä voi löytää uusia porukoita.                                 | Should       |
-| FR-24 | Ryhmä voidaan asettaa kaikille avoimeksi, jolloin liittyminen ei vaadi hyväksyntää.                                            | Could        |
-| FR-25 | Ryhmän ylläpitäjä voi kutsua käyttäjiä kutsulinkillä.                                                                          | Could        |
-| FR-26 | Jäsen voi poistua ryhmästä.                                                                                                    | Must         |
-| FR-27 | Ryhmän ylläpitäjä voi poistaa jäseniä ryhmästä.                                                                                | Must         |
-| FR-28 | Ryhmällä voi olla useita ylläpitäjiä ja ylläpitäjän oikeuksia voi siirtää.                                                     | Should       |
-| FR-29 | Ryhmän sivulla on ryhmän omat elokuvat, joita ryhmän jäsenet voivat lisätä.                                                    | Must         |
-| FR-30 | Ryhmän sivulla näkyy jäsenten määrä.                                                                                           | Should       |
-| FR-31 | Samassa ryhmässä olevat jäsenet näkevät toistensa muita ryhmiä vain, jos ne ovat julkisia. Yksityiset ryhmät eivät näy.        | Could        |
-| FR-32 | Ryhmällä on oma keskustelu (chat), jolla WhatsApp-ryhmän keskustelu voidaan korvata.                                           | Should       |
+| ID | Vaatimus | Prioriteetti | Tila |
+| --- | --- | --- | --- |
+| FR-20 | Rekisteröitynyt käyttäjä voi luoda ryhmän ja nimetä sen. Luoja on ryhmän ylläpitäjä. | Must | Toteutettu |
+| FR-21 | Ryhmään ei pääse kuka tahansa. Käyttäjä lähettää liittymispyynnön ryhmän sivulla ja ryhmän ylläpitäjä hyväksyy tai hylkää sen. | Must | Toteutettu |
+| FR-22 | Ryhmän ylläpitäjä voi valita, onko ryhmä julkinen (näkyy palvelussa) vai yksityinen. | Should | Toteutettu |
+| FR-23 | Julkiset ryhmät ovat löydettävissä palvelun kautta, jotta käyttäjä voi löytää uusia porukoita. | Should | Toteutettu |
+| FR-24 | Ryhmä voidaan asettaa kaikille avoimeksi, jolloin liittyminen ei vaadi hyväksyntää. | Could | Ei toteutettu |
+| FR-25 | Ryhmän ylläpitäjä voi kutsua käyttäjiä kutsulinkillä. | Could | Ei toteutettu |
+| FR-26 | Jäsen voi poistua ryhmästä. | Must | Toteutettu |
+| FR-27 | Ryhmän ylläpitäjä voi poistaa jäseniä ryhmästä. | Must | Toteutettu |
+| FR-28 | Ryhmällä voi olla useita ylläpitäjiä ja ylläpitäjän oikeuksia voi siirtää. | Should | Toteutettu |
+| FR-29 | Ryhmän sivulla on ryhmän omat elokuvat, joita ryhmän jäsenet voivat lisätä. | Must | Toteutettu ryhmälistoina.  |
+| FR-30 | Ryhmän sivulla näkyy jäsenten määrä. | Should | Toteutettu |
+| FR-31 | Samassa ryhmässä olevat jäsenet näkevät toistensa muita ryhmiä vain, jos ne ovat julkisia. Yksityiset ryhmät eivät näy. | Could | Ei toteutettu |
+| FR-32 | Ryhmällä on oma keskustelu (chat), jolla WhatsApp-ryhmän keskustelu voidaan korvata. | Should | Toteutettu |
 
 ### 4.4 Arvostelut
 
-| ID    | Vaatimus                                                                                                                             | Prioriteetti |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
-| FR-33 | Arvostelun tekeminen vaatii kirjautumisen. Anonyymejä arvosteluja ei ole.                                                            | Must         |
-| FR-34 | Käyttäjä voi antaa elokuvalle tähtiarvosanan 1–5. Tähdet voi antaa ilman kirjallista arvostelua.                                     | Must         |
-| FR-35 | Tähtien lisäksi käyttäjä voi kirjoittaa lyhyen vapaan kommentin.                                                                     | Must         |
-| FR-36 | Arvostelussa näytetään kirjoittajan nimimerkki (ei oikeaa nimeä) ja arvostelun tekoajankohta.                                        | Must         |
-| FR-37 | Julkisia arvosteluja voi lukea ilman kirjautumista.                                                                                  | Must         |
-| FR-38 | Arvostelun kirjoittaja valitsee arvostelun näkyvyyden: vain ryhmälle tai julkinen.                                                   | Must         |
-| FR-39 | Käyttäjä voi muokata ja poistaa omia arvostelujaan. Alkuperäinen ajankohta säilyy ja muokkaus merkitään.                             | Should       |
-| FR-40 | Pitkät arvostelut tiivistetään listanäkymässä ja loppuosa avataan "Lue lisää" -painikkeella. Sopiva pituus selvitetään kokeilemalla. | Should       |
-| FR-41 | Sama käyttäjä voi arvioida saman elokuvan useita kertoja (esim. uudelleenkatselu). Ratkaisu tarkentuu avoimessa kysymyksessä Q-02.   | Could        |
-| FR-42 | Käyttäjä voi lisätä toisen henkilön suosikikseen, jolloin tämän arvostelut näkyvät käyttäjälle aina listan kärjessä.                 | Could        |
+| ID | Vaatimus | Prioriteetti | Tila |
+| --- | --- | --- | --- |
+| FR-33 | Arvostelun tekeminen vaatii kirjautumisen. Anonyymejä arvosteluja ei ole. | Must | Toteutettu |
+| FR-34 | Käyttäjä voi antaa elokuvalle tähtiarvosanan 1–5. Tähdet voi antaa ilman kirjallista arvostelua. | Must | Toteutettu |
+| FR-35 | Tähtien lisäksi käyttäjä voi kirjoittaa lyhyen vapaan kommentin. | Must | Toteutettu |
+| FR-36 | Arvostelussa näytetään kirjoittajan nimimerkki (ei oikeaa nimeä) ja arvostelun tekoajankohta. | Must | Toteutettu |
+| FR-37 | Julkisia arvosteluja voi lukea ilman kirjautumista. | Must | Toteutettu |
+| FR-38 | Arvostelun kirjoittaja valitsee arvostelun näkyvyyden: vain ryhmälle tai julkinen. | Must | Toteutettu. |
+| FR-39 | Käyttäjä voi muokata ja poistaa omia arvostelujaan. Alkuperäinen ajankohta säilyy ja muokkaus merkitään. | Should | Osittain: Muokkaus tallentamaa arvostelun uudelleen ja alkuperäinen timestamp säilyy,  muokkausmerkintää ja poistoa ei ole. |
+| FR-40 | Pitkät arvostelut tiivistetään listanäkymässä ja loppuosa avataan "Lue lisää" -painikkeella. Sopiva pituus selvitetään kokeilemalla. | Should | Ei toteutettu |
+| FR-41 | Sama käyttäjä voi arvioida saman elokuvan useita kertoja (esim. uudelleenkatselu). Ratkaisu tarkentuu avoimessa kysymyksessä Q-02. | Could | Ei toteutettu |
+| FR-42 | Käyttäjä voi lisätä toisen henkilön suosikikseen, jolloin tämän arvostelut näkyvät käyttäjälle aina listan kärjessä. | Could | Ei toteutettu |
 
 ### 4.5 Listat
 
-| ID    | Vaatimus                                                                                     | Prioriteetti |
-| ----- | -------------------------------------------------------------------------------------------- | ------------ |
-| FR-43 | Käyttäjällä on toivelista: elokuvat, jotka hän haluaa katsoa ja joita ei ole vielä katsottu. | Must         |
-| FR-44 | Käyttäjällä on suosikkilista: elokuvat, jotka hän on katsonut ja joita hän suosittelee.      | Must         |
-| FR-45 | Käyttäjä voi jakaa listansa linkkinä. Linkin avaaminen ei vaadi käyttäjätiliä.               | Should       |
-| FR-46 | Lista voi olla piilotettu, jolloin se on nähtävissä vain linkin kautta.                      | Could        |
+| ID | Vaatimus | Prioriteetti | Tila |
+| --- | --- | --- | --- |
+| FR-43 | Käyttäjällä on toivelista: elokuvat, jotka hän haluaa katsoa ja joita ei ole vielä katsottu. | Must | Käyttäjä voi luoda vapaasti nimettäviä listoja. Kiinteää toivelistaa ei ole. |
+| FR-44 | Käyttäjällä on suosikkilista: elokuvat, jotka hän on katsonut ja joita hän suosittelee. | Must | Käyttäjä voi luoda vapaasti nimettäviä listoja. Kiinteää suosikkilistaa ei ole. |
+| FR-45 | Käyttäjä voi jakaa listansa linkkinä. Linkin avaaminen ei vaadi käyttäjätiliä. | Should | Toteutettu |
+| FR-46 | Lista voi olla piilotettu, jolloin se on nähtävissä vain linkin kautta. | Could | Ei toteutettu |
 
 ### 4.6 Suositukset
 
-| ID    | Vaatimus                                                                                                                                                                            | Prioriteetti |
-| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| FR-47 | Palvelu ehdottaa elokuvia käyttäjän historian perusteella. Suositukset eivät jumitu yhteen tyyliin (esim. pelkkiä Stallone-elokuvia katsova saa ehdotuksia myös muista elokuvista). | Could        |
-| FR-48 | Käyttäjä voi poistaa ehdotuksen omasta suosituslistastaan.                                                                                                                          | Could        |
+| ID | Vaatimus | Prioriteetti | Tila |
+| --- | --- | --- | --- |
+| FR-47 | Palvelu ehdottaa elokuvia käyttäjän historian perusteella. Suositukset eivät jumitu yhteen tyyliin (esim. pelkkiä Stallone-elokuvia katsova saa ehdotuksia myös muista elokuvista). | Could | Ei toteutettu |
+| FR-48 | Käyttäjä voi poistaa ehdotuksen omasta suosituslistastaan. | Could | Ei toteutettu |
 
 ### 4.7 Ylläpito ja data
 
-| ID    | Vaatimus                                                                                                                    | Prioriteetti |
-| ----- | --------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| FR-49 | Sivuston ylläpitäjä (admin) -käyttäjä, jolla on koko palvelun laajuiset oikeudet. Roolit ja laajuus sovitaan myöhemmin.     | Could        |
-| FR-50 | Palvelu voi koostaa tilastoa siitä, mistä elokuvista käyttäjät pitävät. Yksittäisiä henkilötietoja ei myydä eikä luovuteta. | Could        |
+| ID | Vaatimus | Prioriteetti | Tila |
+| --- | --- | --- | --- |
+| FR-49 | Sivuston ylläpitäjä (admin) -käyttäjä, jolla on koko palvelun laajuiset oikeudet. Roolit ja laajuus sovitaan myöhemmin. | Could | Ei toteutettu |
+| FR-50 | Palvelu voi koostaa tilastoa siitä, mistä elokuvista käyttäjät pitävät. Yksittäisiä henkilötietoja ei myydä eikä luovuteta. | Could | Ei toteutettu |
 
 ### 4.8 Tarkemmat hyväksymiskriteerit: FR-21 (liittymispyyntö)
 
 - **Tilanne:** kirjautunut käyttäjä, joka ei kuulu ryhmään. **Kun:** hän painaa ryhmän sivulla _Pyydä liittymistä_. **Niin:** pyyntö tallentuu ja ryhmän ylläpitäjä näkee sen.
 - **Kun:** ylläpitäjä hyväksyy pyynnön. **Niin:** käyttäjästä tulee ryhmän jäsen ja hän näkee ryhmän sisällön.
 - **Kun:** ylläpitäjä hylkää pyynnön. **Niin:** käyttäjä ei näe ryhmän yksityistä sisältöä.
-- **Kun:** ryhmään kuulumaton käyttäjä yrittää avata ryhmän sisällön suoralla osoitteella. **Niin:** sovellus estää pääsyn.
+- **Kun:** ryhmään kuulumaton käyttäjä yrittää avata ryhmän sisällön suoralla osoitteella. **Niin:** kirjautumaton käyttäjä saa yksityisestä ryhmästä 404-vastauksen. Kirjautunut ei-jäsen näkee vain ryhmän julkiset perustiedot ja voi pyytää liittymistä, mutta ei näe jäseniä, viestejä eikä listoja.
 
 ### 4.9 Tarkemmat hyväksymiskriteerit: FR-33–FR-38 (arvostelu)
 
 - Kirjautumaton käyttäjä ei voi tallentaa arvostelua, mutta voi lukea julkisia arvosteluja.
 - Käyttäjä voi tallentaa pelkän tähtiarvosanan ilman tekstiä.
 - Tallennetussa arvostelussa näkyvät nimimerkki, tähdet, mahdollinen teksti ja tekoajankohta.
-- Arvostelun näkyvyydeksi valittu _ryhmä_ ei näy ryhmän ulkopuolisille eikä julkisessa arvostelulistassa.
-- Arvostelun muokkaaminen säilyttää alkuperäisen ajankohdan ja merkitsee arvostelun muokatuksi.
+- Arvostelun näkyvyydeksi valittu _ryhmä_ ei näy ryhmän ulkopuolisille eikä julkisessa arvostelulistassa. Näkyvyys voi olla myös _yksityinen_, jolloin arvostelu näkyy vain kirjoittajalle.
+- Arvostelun muokkaaminen säilyttää alkuperäisen ajankohdan, mutta erillistä muokkausmerkintää ei toistaiseksi ole.
+- Elokuvakorteilla näytetään julkisten ja käyttäjän ryhmien arvostelujen keskiarvot.
 
-### 4.10 Tarkemmat hyväksymiskriteerit: FR-44 (listan jakaminen)
+### 4.10 Tarkemmat hyväksymiskriteerit: FR-45 (listan jakaminen)
 
 - Käyttäjä voi kopioida listalle linkin.
 - Linkin avaava kirjautumaton henkilö näkee listan elokuvat, mutta ei voi muokata listaa.
-- Käyttäjä voi poistaa jakamisen, jolloin vanha linkki lakkaa toimimasta.
+- Jaetussa näkymässä ei palauteta listan omistajan henkilötietoja.
 
 ## 5. Ei-toiminnalliset vaatimukset
 
 Numeeriset rajat ovat **tavoitteita**, jotka sovitaan asiakkaan kanssa ja testataan.
 
-| ID     | Vaatimus                                                                                                                                                                          | Prioriteetti | Todentaminen                         |
-| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ------------------------------------ |
-| NFR-01 | Palvelu on nopea. Haku ja sivujen avautuminen kestävät tavoitteena alle 1 sekunnin tavallisessa käytössä.                                                                         | Must         | Suorituskykytesti                    |
-| NFR-02 | Palvelu toimii selaimella sekä tietokoneella että puhelimella (360–430 pikselin levyinen näyttö) ilman vaakasuuntaista vieritystä.                                                | Must         | Käyttöliittymätesti                  |
-| NFR-03 | Ulkoasu on asiallinen, nykyaikainen ja luotettavan oloinen, eli näyttää "oikealta" palvelulta. Käyttöliittymäsuunnitelmaa ei vielä ole, joten tiimi tekee luonnoksen asiakkaalle. | Must         | Asiakkaan hyväksyntä                 |
-| NFR-04 | Salasanat tallennetaan vain turvallisella yksisuuntaisella salasanatiivisteellä.                                                                                                  | Must         | Toteutuksen ja tietokannan tarkistus |
-| NFR-05 | Käyttäjä ei voi hakea tai muuttaa toisen käyttäjän tietoja eikä nähdä ryhmän yksityistä sisältöä ilman roolinsa mukaista oikeutta.                                                | Must         | API:n käyttöoikeustestit             |
-| NFR-06 | Palvelua käytetään tuotantoympäristössä HTTPS-yhteydellä.                                                                                                                         | Must         | Julkaistun osoitteen tarkistus       |
-| NFR-07 | Tietoja kerätään vain tarpeellinen vähimmäismäärä (nimimerkki, sähköposti). Yksittäisiä henkilötietoja ei myydä.                                                                  | Must         | Tietomallin ja toteutuksen katselmus |
-| NFR-08 | Ennen todellisten käyttäjien käyttöönottoa palvelussa on käyttöehdot ja tietosuojaseloste. Asiakas ei tunne vaatimuksia, joten tiimi selvittää tarpeet.                           | Must         | Dokumentin ja palvelun tarkistus     |
-| NFR-09 | Ulkoisten tietolähteiden (esim. TMDB, näytösaikatiedot) lisenssiehtoja ja mainintavaatimuksia noudatetaan.                                                                        | Must         | Lisenssiehtojen tarkistus            |
-| NFR-10 | Palvelun kieli on aluksi suomi. Tekstit toteutetaan niin, että englanti ja ruotsi voidaan lisätä myöhemmin.                                                                       | Should       | Toteutuksen katselmus                |
-| NFR-11 | Elokuvatietojen hakeminen on eriytetty omaan rajapintakerrokseen, jotta tietolähteen voi tarvittaessa vaihtaa.                                                                    | Should       | Toteutuksen katselmus                |
-| NFR-12 | Kaksivaiheinen tunnistautuminen (ks. FR-18) tukee yleisiä authenticator-sovelluksia.                                                                                              | Should       | Toiminnallinen testi                 |
+| ID | Vaatimus | Prioriteetti | Todentaminen | Tila |
+| --- | --- | --- | --- | --- |
+| NFR-01 | Palvelu on nopea. Haku ja sivujen avautuminen kestävät tavoitteena alle 1 sekunnin tavallisessa käytössä. | Must | Suorituskykytesti | Osittain |
+| NFR-02 | Palvelu toimii selaimella sekä tietokoneella että puhelimella (360–430 pikselin levyinen näyttö) ilman vaakasuuntaista vieritystä. | Must | Käyttöliittymätesti | Toteutettu |
+| NFR-03 | Ulkoasu on asiallinen, nykyaikainen ja luotettavan oloinen, eli näyttää "oikealta" palvelulta. Käyttöliittymä on toteutettu Bootstrapilla ja omilla tyyleillä. | Must | Asiakkaan hyväksyntä | Osittain |
+| NFR-04 | Salasanat tallennetaan vain turvallisella yksisuuntaisella salasanatiivisteellä. | Must | Toteutuksen ja tietokannan tarkistus | Toteutettu |
+| NFR-05 | Käyttäjä ei voi hakea tai muuttaa toisen käyttäjän tietoja eikä nähdä ryhmän yksityistä sisältöä ilman roolinsa mukaista oikeutta. | Must | API:n käyttöoikeustestit | Toteutettu |
+| NFR-06 | Palvelua käytetään tuotantoympäristössä HTTPS-yhteydellä. | Must | Julkaistun osoitteen tarkistus | Toteutettu |
+| NFR-07 | Tietoja kerätään vain tarpeellinen vähimmäismäärä (nimimerkki, sähköposti). Yksittäisiä henkilötietoja ei myydä. | Must | Tietomallin ja toteutuksen katselmus | Toteutettu |
+| NFR-08 | Ennen todellisten käyttäjien käyttöönottoa palvelussa on käyttöehdot ja tietosuojaseloste. Asiakas ei tunne vaatimuksia, joten tiimi selvittää tarpeet. | Must | Dokumentin ja palvelun tarkistus | Toteutettu. |
+| NFR-09 | Ulkoisten tietolähteiden (esim. TMDB, näytösaikatiedot) lisenssiehtoja ja mainintavaatimuksia noudatetaan. | Must | Lisenssiehtojen tarkistus | Toteutettu |
+| NFR-10 | Palvelun kieli on aluksi suomi. Tekstit toteutetaan niin, että englanti ja ruotsi voidaan lisätä myöhemmin. | Should | Toteutuksen katselmus | Osittain |
+| NFR-11 | Elokuvatietojen hakeminen on eriytetty omaan rajapintakerrokseen, jotta tietolähteen voi tarvittaessa vaihtaa. | Should | Toteutuksen katselmus | Toteutettu |
+| NFR-12 | Kaksivaiheinen tunnistautuminen (ks. FR-18) tukee yleisiä authenticator-sovelluksia. | Should | Toiminnallinen testi | Ei toteutettu. |
 
-## 6. Tiedot ja alustava tietomalli
 
-Sovellus tallentaa vähintään seuraavat tiedot:
+## 6. Tiedot ja toteutettu tietomalli
 
-- **Käyttäjä:** tunniste, nimimerkki, sähköposti, salasanatiiviste, mahdollinen 2FA-asetus ja luontiaika.
-- **Elokuva:** vain ulkoisen lähteen (esim. TMDB) tunniste. Elokuvan tiedot haetaan lähteestä tarvittaessa.
-- **Ryhmä:** tunniste, nimi, näkyvyys (julkinen/yksityinen/avoin) ja luontiaika.
-- **Ryhmän jäsenyys:** käyttäjä, ryhmä, rooli (jäsen/ylläpitäjä) ja tila (pyyntö/hyväksytty).
-- **Ryhmän elokuva:** ryhmä, elokuva, lisääjä ja lisäysaika.
-- **Arvostelu:** käyttäjä, elokuva, tähdet (1–5), teksti (valinnainen), näkyvyys (ryhmä/julkinen), tekoaika ja muokkausaika.
-- **Lista:** omistaja, tyyppi (toive/suosikki), jakolinkki ja sen tila sekä listan elokuvat.
+Sovellus tallentaa tällä hetkellä seuraavat tiedot:
 
-Tarkempi ER-kaavio tehdään erilliseen tietokantasuunnitelmaan. Käyttäjän poistaminen poistaa myös hänen arvostelunsa ja listansa (FR-16).
+- **users:** tunniste, nimimerkki, sähköposti ja salasanatiiviste. Nimimerkistä on lisäksi `lower(username)`-yksilöivä indeksi.
+- **groups:** tunniste, nimi, omistaja, julkisuus (`is_public`) ja luontiaika.
+- **group_members:** ryhmä, käyttäjä, rooli (`admin`/`member`) ja liittymisaika. Yksi jäsenyys per ryhmä ja käyttäjä.
+- **group_join_requests:** tunniste, ryhmä, käyttäjä, tila (`pending`/`approved`/`rejected`) ja luontiaika. Yksi pyyntö per ryhmä ja käyttäjä.
+- **group_messages:** tunniste, ryhmä, käyttäjä, viestin sisältö ja luontiaika.
+- **movies:** vain TMDB-tunniste (`tmdb_id`). Muut elokuvatiedot haetaan TMDB:stä.
+- **lists:** tunniste, omistaja, nimi, jakolinkin tunniste (`share_token`), piilotus (`is_hidden`), luontiaika ja valinnainen ryhmä (`group_id`).
+- **list_items:** tunniste, lista, elokuva ja lisäysaika. Sama elokuva voi olla listalla vain kerran.
+- **ratings:** käyttäjä, elokuva, tähdet (1–5), näkyvyys (`private`/`group`/`public`), vapaaehtoinen arvosteluteksti ja luontiaika. Yksi arvostelu per käyttäjä ja elokuva.
+- **rating_groups:** arvostelun ja ryhmän välinen yhteys, kun näkyvyys on `group`.
+
+**Toteutuksen huomioita:**
+
+- Erillistä `password_reset_tokens`-taulua ei ole; salasanan palautus käyttää allekirjoitettua JWT-tokenia.
+- Käyttäjän poisto poistaa `ON DELETE CASCADE` -säännöillä myös hänen omistamansa ryhmät, jäsenyydet, liittymispyynnöt, viestit, listat, arvostelut ja `rating_groups`-rivit. Omistettujen ryhmien poistuminen voi vaikuttaa muihin jäseniin, joten asia on syytä päättää erikseen (ks. Q-15).
+- Ryhmän listoja voivat katsella ja muokata kyseisen ryhmän jäsenet, vaikka listan omistaja olisi joku muu.
+
+Tarkempi ER-kaavio on teknisessä määrittelyssä. Käyttäjän poistaminen poistaa myös hänen arvostelunsa ja listansa (FR-16).
 
 ## 7. Projektin rajaus
 
@@ -240,22 +252,19 @@ Tarkempi ER-kaavio tehdään erilliseen tietokantasuunnitelmaan. Käyttäjän po
 
 Rajaus ja Must-prioriteetit hyväksytetään asiakkaalla. Niitä voidaan muuttaa, kun toteutuksen työmäärä tarkentuu.
 
-## 8. Toteutusjärjestys ja alustava viikkosuunnitelma
-
-Tämä on **alustava suunnitelma**, ei asiakkaan hyväksymä aikataulu. Ensimmäinen arvo syntyy, kun elokuvia voi selata ja hakea. Tekniset riippuvuudet, kuten tunnistautuminen, toteutetaan hallitusti tämän ympärille.
+## 8. Toteutusjärjestys ja viikkosuunnitelma
 
 | Viikko | Tavoite ja näytettävä tulos                                                                                                   |
 | ------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| 1      | Vaatimukset, tietokantasuunnitelma, käyttöliittymäluonnos, backlog ja ensimmäinen Azure-julkaisu hyväksyttyyn pohjaan         |
-| 2      | Julkaistussa sovelluksessa näkyy etusivun elokuvalista ja elokuvan sivu TMDB:n tiedoilla (FR-01, FR-06, FR-07)                |
-| 3      | Haku ja suodattimet: nimi, näyttelijä, genre (FR-02–FR-04)                                                                    |
-| 4      | Rekisteröityminen, kirjautuminen ja salasanan palautus (FR-13–FR-15)                                                          |
-| 5      | Arvostelut ja toive- ja suosikkilistat (FR-33–FR-38, FR-42, FR-43)                                                            |
-| 6      | Ryhmät: luonti, liittymispyyntö, jäsenhallinta ja ryhmän elokuvat (FR-20, FR-21, FR-26, FR-27, FR-29)                         |
-| 7      | Mobiilikäyttö, tilin poisto, virhetilanteet, testit, tietosuoja- ja käyttöehtotekstit sekä Should-vaatimuksia valinnan mukaan |
-| 8      | Viimeistely, dokumentit, tuotantoversion vakauttaminen ja loppuesitys toimivasta julkaistusta sovelluksesta                   |
+| 1      | Vaatimukset, tietokantasuunnitelma, käyttöliittymäluonnos, backlog ja ensimmäinen Azure-julkaisu hyväksyttyyn pohjaan |
+| 2      | TMDB integraatio, Docker testaus ymäpistö, Käyttäjätilit |
+| 3      | Listat |
+| 4      | Listojen jatkaminen, Etusivun parantelu, Hakukenttä ja hakutulokset. |
+| 5      | Listojen jako, Ryhmät |
+| 6      | Ryhmien jatkaminen, listat. |
+| 7      | Arvostelut |
+| 8      | Viimeistely, dokumentit, ja loppuesitys |
 
-**Huom.** Varhaisissa demoissa voidaan käyttää rajattua testikäyttäjää tai testitunnistusta. Oikeat käyttöoikeudet ja turvallisuusvaatimukset on toteutettava ennen todellisten käyttäjien käyttöönottoa. Asiakkaan testiporukat otetaan mukaan heti, kun ryhmätoiminnot ovat käytössä.
 
 ## 9. Asiakkaan linjaukset, avoimet kysymykset ja oletukset
 
@@ -324,3 +333,4 @@ Muutokset kirjataan dokumentin versiohistoriaan ja GitHubin backlogiin. Asiakas 
 | Versio | Päivä      | Muutos                      |
 | ------ | ---------- | --------------------------- |
 | 0.1    | 29.10.2026 | Alustava vaatimusmäärittely |
+| 0.2    | 15.12.2026 | Päivitetty vastaamaan projektin nykytilaa. |
