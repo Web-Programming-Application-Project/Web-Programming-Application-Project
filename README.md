@@ -145,3 +145,4 @@ Kun koodi menee `main` haaraan, GitHub Actions rakentaa sovelluksen, ajaa yksikk
 - [Vaatimusmäärittely](docs/Vaatimusmäärittely.md)
 - [Tekninen määrittely](docs/tekninenmäärittely.md)
 - [Definition of done](docs/definition-of-done.md)
+- [Testaus](docs/testaus.md)

@@ -30,7 +30,7 @@ tests/
 └─ e2e/              # selaintestit
 ```
 
-Vitestin testit ovat `*.test.js` ja Playwrightin `*.spec.js`. Kuvaukset ovat englanniksi, lyhyet kommentit suomeksi.
+Vitestin testit ovat `*.test.js` ja Playwrightin `*.spec.js`. 
 
 ---
 
