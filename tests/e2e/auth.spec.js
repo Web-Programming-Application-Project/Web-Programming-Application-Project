@@ -36,7 +36,7 @@ test('login through the form lands on the home page', async ({ page }) => {
   await page.getByRole('button', { name: 'Kirjaudu' }).click()
 
   await expect(page).toHaveURL(/\/$/)
-  await expect(page.getByRole('button', { name: 'Logout' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Kirjaudu ulos', exact: true })).toBeVisible()
 })
 
 test('logout returns the navbar to the login link', async ({ page }) => {
@@ -46,7 +46,7 @@ test('logout returns the navbar to the login link', async ({ page }) => {
   await page.locator('input[name="password"]').fill(user.password)
   await page.getByRole('button', { name: 'Kirjaudu' }).click()
 
-  await page.getByRole('button', { name: 'Logout' }).click()
+  await page.getByRole('button', { name: 'Kirjaudu ulos', exact: true }).click()
 
-  await expect(page.getByRole('link', { name: 'Login' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Kirjaudu', exact: true })).toBeVisible()
 })

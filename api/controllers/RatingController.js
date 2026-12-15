@@ -6,7 +6,7 @@ import {
   findAveragesByMovies,
 } from '../models/Rating.js'
 import { findMembership } from '../models/Group.js'
-import { parseId } from './ListController.js'
+import { parseId } from '../utils/parseId.js'
 
 const VISIBILITIES = ['private', 'group', 'public']
 const MAX_AVERAGE_IDS = 50

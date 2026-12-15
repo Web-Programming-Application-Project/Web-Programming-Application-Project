@@ -63,7 +63,7 @@ app.get('/api/health', async (req, res) => {
 })
 
 app.use('/api', (req, res, next) => {
-  const error = new Error('Not found')
+  const error = new Error('Reittiä ei löydy')
   error.status = 404
   next(error)
 })

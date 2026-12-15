@@ -3,6 +3,7 @@ import validator from 'validator'
 import { createList as createListModel, findAccessibleList, findAccessibleLists, findListByShareToken, setShareToken, findListItems, addListItem as addListItemModel, removeListItem as removeListItemModel } from '../models/List.js'
 import { findMembership } from '../models/Group.js'
 import { getMovieDetails } from '../services/tmdb.js'
+import { parseId } from '../utils/parseId.js'
 
 const MAX_NAME_LENGTH = 100
 const SHARE_TOKEN_PATTERN = /^[A-Za-z0-9_-]{32,128}$/
@@ -14,13 +15,6 @@ const trimmed = (value) => (typeof value === 'string' ? value.trim() : '')
 const parseName = (body = {}) => {
   const name = trimmed(body.name)
   return validator.isLength(name, { min: 1, max: MAX_NAME_LENGTH }) ? name : null
-}
-
-const parseId = (value) => {
-  if (typeof value !== 'string' && typeof value !== 'number') return null
-
-  const id = Number(value)
-  return Number.isSafeInteger(id) && id > 0 ? id : null
 }
 
 // groupId on valinnainen: puuttuu, kun listalle ei liitetty ryhmään
@@ -185,7 +179,6 @@ const getSharedList = async (req, res, next) => {
 // siistin ny tän samalla
 
 export {
-  parseId,
   getLists,
   createList,
   getList,

@@ -10,7 +10,7 @@ const DEBOUNCE_MS = 300
 
 function SuggestionList({ id, movies, status, activeIndex, onHover, onSelect }) {
   return (
-    <ul className="searchbar-suggestions" id={id} role="listbox" aria-label="Search suggestions">
+    <ul className="searchbar-suggestions" id={id} role="listbox" aria-label="Hakuehdotukset">
       {status === 'loading' && (
         <li className="searchbar-status" role="presentation">
           <span className="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
@@ -178,8 +178,8 @@ export default function Searchbar() {
           onChange={handleChange}
           onFocus={() => setOpen(true)}
           onKeyDown={handleKeyDown}
-          placeholder="Search..."
-          aria-label="Search movie"
+          placeholder="Hae elokuvia…"
+          aria-label="Hae elokuvaa"
           role="combobox"
           aria-autocomplete="list"
           aria-expanded={showSuggestions}
@@ -188,7 +188,7 @@ export default function Searchbar() {
           autoComplete="off"
         />
 
-        <button type="submit" aria-label="Search">
+        <button type="submit" aria-label="Hae">
           <i className="bi bi-search"></i>
         </button>
       </form>
