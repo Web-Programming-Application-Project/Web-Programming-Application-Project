@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import './Footer.css'
 import 'bootstrap-icons/font/bootstrap-icons.css'
 
@@ -31,6 +32,13 @@ export default function Footer() {
           <p className="col-md-6 text-md-end mb-0 copyright">
             <a className="link-secondary link-underline-opacity-0" href="https://github.com/Web-Programming-Application-Project/Web-Programming-Application-Project/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">© 2026 Web Programming Application Project</a>
           </p>
+        </div>
+        <div className="d-flex flex-wrap justify-content-center justify-content-md-between gap-2 small text-muted border-top pt-3 mt-3">
+          <span>This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+          <span>
+            <Link className="link-secondary me-3" to="/privacy">Tietosuoja</Link>
+            <Link className="link-secondary" to="/licenses">Lisenssit</Link>
+          </span>
         </div>
       </div>
     </footer>
