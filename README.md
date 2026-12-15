@@ -22,6 +22,8 @@ Kaaviossa näkyy scrumiin lisättyjen avointen ja valmiiden tehtävien määrä.
 | Backend | Node.js 24, Express 5                                         |
 | Tietokanta | PostgreSQL 18                                              |
 | Kirjautuminen | JWT httpOnly-evästeessä, argon2, CSRF-token             |
+| HTTP-asiakas | axios (frontend ja TMDB-kutsut)                          |
+| Validointi ja suojaus | validator, express-rate-limit                   |
 | Ulkoiset palvelut | TMDB API, Azure Communication Services (sähköposti) |
 | Testaus | Vitest, Supertest, Playwright                                 |
 | Työkalut | ESLint, Docker Compose, Nix                                  |
