@@ -14,7 +14,7 @@ export default function Footer() {
         */}
         <div className="row align-items-center gy-3 text-center text-md-start">
           <div className="col-md-6 yhteystiedot">
-            <h5 className="otsikko h6 fw-semibold mb-2">Contact Us</h5>
+            <h5 className="otsikko h6 fw-semibold mb-2">Yhteystiedot</h5>
             <ul className="list-unstyled mb-0">
               <li>
                 <a className="link-secondary link-underline-opacity-0" href="mailto:email@findmovie.help">

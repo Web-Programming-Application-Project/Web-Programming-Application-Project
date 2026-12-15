@@ -9,29 +9,29 @@ function NavLinks({ user, onLogout }) {
   return (
     <ul className="navbar-nav me-auto mb-2 mb-lg-0">
       <li className="nav-item">
-        <NavLink className={linkClass} to="/" end>Home</NavLink>
+        <NavLink className={linkClass} to="/" end>Etusivu</NavLink>
       </li>
 
       {user ? (
         <>
           <li className="nav-item">
-            <NavLink className={linkClass} to="/profile">Account</NavLink>
+            <NavLink className={linkClass} to="/profile">Oma tili</NavLink>
           </li>
           <li className="nav-item">
-            <NavLink className={linkClass} to="/lists">Lists</NavLink>
+            <NavLink className={linkClass} to="/lists">Listat</NavLink>
           </li>
           <li className="nav-item">
-            <NavLink className={linkClass} to="/groups">Groups</NavLink>
+            <NavLink className={linkClass} to="/groups">Ryhmät</NavLink>
           </li>
           <li className="nav-item">
             <button type="button" className="nav-link" onClick={onLogout}>
-              Logout
+              Kirjaudu ulos
             </button>
           </li>
         </>
       ) : (
         <li className="nav-item">
-          <NavLink className={linkClass} to="/login">Login</NavLink>
+          <NavLink className={linkClass} to="/login">Kirjaudu</NavLink>
         </li>
       )}
     </ul>
@@ -63,7 +63,7 @@ export default function Navbar() {
           data-bs-target="#navbarSupportedContent"
           aria-controls="navbarSupportedContent"
           aria-expanded="false"
-          aria-label="Toggle navigation"
+          aria-label="Avaa valikko"
         >
           <span className="navbar-toggler-icon"></span>
         </button>
