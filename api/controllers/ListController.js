@@ -38,7 +38,7 @@ const resolveGroup = async (body, userId) => {
 
 const parseItemIds = (req) => ({
   listId: parseId(req.params.id),
-  tmdbId: parseId(req.body?.tmdbId)
+  tmdbId: parseId(req.params.tmdbId ?? req.body?.tmdbId)
 })
 
 const getLists = async (req, res, next) => {
